@@ -8,7 +8,7 @@ AI coding agent leaderboard — track and compare usage, costs, tokens, streaks,
 clawdboard/
 ├── src/                    ← Next.js web app
 │   ├── app/                  Pages, layouts, API routes, cron
-│   ├── components/           React components (auth, layout, leaderboard, profile, teams, ui)
+│   ├── components/           React components (auth, game, layout, leaderboard, profile, teams, ui)
 │   ├── lib/                  Shared utilities (db, auth, env, sync)
 │   └── actions/              Server actions
 ├── cli/                    ← CLI package (npm: clawdboard)
@@ -91,6 +91,19 @@ Passes apply to the current streak only and never reach back before `PASSES_LIVE
 - **Free-pass state is private to its owner.** The streak *number* is public, but how many passes someone has banked, and whether a pass is currently holding their streak open, is not. The queries fetch it for every row, so `redactStreakPasses()` zeroes it for everyone but the viewer before it reaches a client component. The profile page builds a redacted `StreakState` for non-owners and mounts `StreakPassCelebration` for the owner only. Redact server-side, never by hiding it in the component: a client component's props ship in the serialized page payload whether or not it renders anything. `GET /api/leaderboard` is unauthenticated and must never carry it, and `leaderboard_mv` feeds public stats so it holds the streak number only. The token-authenticated `POST /api/sync` response returns the caller's own.
 - **After deploying a change to the fold**, run the cron once so stored snapshots are rebuilt: `curl -H "Authorization: Bearer $CRON_SECRET" https://clawdboard.ai/api/cron/refresh`. Until it runs, users with no row read as a 0 streak.
 - `src/lib/streak.test.ts` covers the fold. Run with `npm test`.
+
+### Weekly orders, XP and kitchen ranks
+Every week (Monday to Sunday, UTC) there is a menu of three orders: a starter, a main and a chef's special, the same for everyone. Finishing one pays XP, and clearing all three pays a clean-plate bonus. XP is badge XP plus order XP, and the kitchen rank is read off the total; the starred ranks above Master Chef are only reachable through orders.
+
+- **Nothing is stored.** `src/lib/quests.ts` is a pure function of the date and the user's daily rows, so order XP is recomputed on every read from data the snapshot already holds. No table, no writes, no extra database wake-ups. `computeFullBadgeState()` in `src/lib/badges.ts` folds it into `totalXp`.
+- **Never edit a season that has started.** A past week's menu decides XP people already have, so changing the rotation, a target or the XP values rewrites history for everyone. To change what is on offer, append a season to `SEASONS` with a future start date.
+- **Orders are measured against the user's own history**, in active days and tokens, never in dollars or against other users. Keep it that way: a new order must be winnable by a small account, and must stay achievable until the weekend (nothing that is lost by missing Monday).
+- **Order progress is public**, because it is derived from the daily usage a profile already shows. The player card on the leaderboard is the viewer's own and is the only place the streak line ("today isn't in yet", "a pass is holding it") appears, since that carries pass state.
+- **Celebrations are per browser.** `QuestToaster` remembers which of this week's orders it has announced in `localStorage`, like the badge and streak modals.
+- For local dev, `QUESTS_LIVE_FROM=2026-09-07` on `npm run dev` moves the first season back so seeded history has weeks to count. `src/lib/quests.test.ts` covers the rules.
+
+### Design system
+The look is "Marigold Terminal": near-black, one brand colour (marigold, with ember as the hot end of its gradients), Syne for display and Fira Code for everything else. Tokens and the shared classes live in `src/app/globals.css`. Reach for these before writing one-off styles: `.panel` (standard card), `.panel-accent` (the card that is about the viewer), `.well` (recessed tile inside a card), `.btn-primary`, `.eyebrow` (small caps label), `.text-marigold` (gradient headline text), `.hud-bar` (segmented progress bar, width from `--value`), `.ticket` and `.stamp` (order tickets). Page roots don't set a background: the lit backdrop is on `body`.
 
 ### i18n
 Translation files live in `messages/` (EN, FR, DE, ES). Use `next-intl` APIs for all user-facing strings.

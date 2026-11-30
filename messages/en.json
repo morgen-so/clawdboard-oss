@@ -41,6 +41,10 @@
     "es": "Espanol"
   },
   "nav": {
+    "primary": "Main",
+    "leaderboard": "leaderboard",
+    "teams": "teams",
+    "stats": "stats",
     "myTeam": "my team",
     "settings": "settings",
     "signOut": "sign out",
@@ -144,8 +148,6 @@
     "badge": "Badge",
     "top": "Top {percent}%",
     "on": "on",
-    "noBadgesPinned": "No badges pinned.",
-    "pinBadgesInSettings": "Pin badges in settings",
     "passes": "Free passes",
     "passesBanked": "{count, plural, =0 {none banked} one {# banked} other {# banked}}",
     "passesEarnedTotal": "{count, plural, one {# earned} other {# earned}}",
@@ -214,7 +216,8 @@
       "daily-tokens": "Daily Tokens",
       "monthly-spend": "Monthly Spending",
       "monthly-days": "Monthly Activity",
-      "perfect-month": "Perfect Month"
+      "perfect-month": "Perfect Month",
+      "orders": "Weekly Orders"
     }
   },
   "timeAgo": {
@@ -230,7 +233,7 @@
     "teams": "Teams",
     "vibeCodersOnBoard": "{count} vibe coders on the board",
     "orSignUpWithGithub": "or sign up with GitHub",
-    "heroHeadline": "The #1 vibe coder spent {topCost} this week. Where do you rank?",
+    "heroHeadline": "The #1 vibe coder spent <hl>{topCost}</hl> this week. Where do you rank?",
     "heroDescription": "Track your Claude Code, OpenCode, Codex CLI, Gemini CLI, GitHub Copilot CLI, Antigravity, Pi, Hermes, and DeepSeek Harness usage. Compare costs, streaks, and model breakdowns with developers worldwide. Free and open-source.",
     "heroTotalSpent": "total spent vibecoding",
     "heroTokens": "tokens consumed",
@@ -475,7 +478,9 @@
     "q16": "How do I install the plugin?",
     "a16": "Install it from GitHub by running \"claude plugin add --from https://github.com/jim540/clawdboard-plugin\" in your terminal. You'll need a free clawdboard account first -- sign in at clawdboard.ai with GitHub, then run \"npx clawdboard auth\" to link your machine.",
     "q17": "What are streak free passes?",
-    "a17": "Every 75 days of an unbroken streak banks one free pass. A pass covers exactly one missed day: your streak survives, and the covered day shows in blue on your activity grid. Unused passes stack up, so three banked passes cover three missed days, together or spread apart. The day a pass covers doesn't add to your streak count -- the number stays a count of days you actually showed up. Passes count from your current streak and only cover days missed from launch day on, so a streak that had already broken stays broken. Your passes are private: only you see what you have banked or whether a pass is holding your streak open. Everyone else just sees the streak number."
+    "a17": "Every 75 days of an unbroken streak banks one free pass. A pass covers exactly one missed day: your streak survives, and the covered day shows in blue on your activity grid. Unused passes stack up, so three banked passes cover three missed days, together or spread apart. The day a pass covers doesn't add to your streak count -- the number stays a count of days you actually showed up. Passes count from your current streak and only cover days missed from launch day on, so a streak that had already broken stays broken. Your passes are private: only you see what you have banked or whether a pass is holding your streak open. Everyone else just sees the streak number.",
+    "q18": "What are weekly orders?",
+    "a18": "Every Monday at 00:00 UTC the kitchen posts a menu of three orders, the same for everyone: a starter, a main and a chef's special. They ask for things like being active on three days, four days in a row, or using more tokens than you did last week. Finishing one pays XP (2, 4 and 6), and clearing all three in a week adds a 3 XP clean-plate bonus. Orders are measured against your own recent usage, never against other people's and never in dollars, so everyone plays the same game. Order XP adds to your badge XP and counts towards your kitchen rank, including the three starred ranks above Master Chef. Your progress shows on your profile and on the leaderboard when you're signed in."
   },
   "contribute": {
     "heading": "Contribute",
@@ -816,5 +821,127 @@
       "default": "Here's how you stacked up.",
       "tapToContinue": "tap to continue"
     }
+  },
+  "quests": {
+    "title": "This week's orders",
+    "explainer": "Three orders a week, the same menu for everyone. Finish one for XP, all three for a bonus. Orders count days you used a supported tool; \"your usual pace\" is your average active day over the last 4 weeks, in tokens. New menu every Monday at 00:00 UTC.",
+    "seasonWeek": "Season {season} · Week {week}",
+    "resetsIn": "new menu in {time}",
+    "durationDays": "{days}d {hours}h",
+    "durationHours": "{hours}h {minutes}m",
+    "durationMinutes": "{minutes}m",
+    "course": {
+      "starter": "Starter",
+      "main": "Main",
+      "special": "Chef's special"
+    },
+    "xpReward": "+{xp} XP",
+    "progressDays": "{value}/{target} days",
+    "progressTokens": "{value} / {target}",
+    "done": "Order up",
+    "served": "{done}/{total} served",
+    "xpOfXp": "{earned}/{total} XP",
+    "cleanPlateDone": "Clean plate! All three served, +{xp} XP bonus",
+    "cleanPlateHint": "Finish all three for a clean plate: +{xp} XP bonus",
+    "cleanPlateHintOther": "All three in one week is a clean plate: +{xp} XP bonus",
+    "totalServed": "{count, plural, one {# order served} other {# orders served}}",
+    "totalCleared": "{count, plural, one {# clean plate} other {# clean plates}}",
+    "clearStreak": "{count} clean weeks in a row",
+    "toastEyebrow": "Order up!",
+    "toastCleanPlateEyebrow": "Clean plate!",
+    "toastCleanPlate": "All three orders served",
+    "items": {
+      "mise-en-place": {
+        "title": "Mise en place",
+        "desc": "Be active on 3 days this week"
+      },
+      "weekend-shift": {
+        "title": "Weekend shift",
+        "desc": "Be active on Saturday or Sunday"
+      },
+      "back-to-back": {
+        "title": "Back to back",
+        "desc": "Be active 2 days in a row"
+      },
+      "warm-up": {
+        "title": "Warm-up",
+        "desc": "Have 1 day above your usual pace"
+      },
+      "full-service": {
+        "title": "Full service",
+        "desc": "Be active on 5 days this week"
+      },
+      "on-a-roll": {
+        "title": "On a roll",
+        "desc": "Be active 4 days in a row"
+      },
+      "turn-up-the-heat": {
+        "title": "Turn up the heat",
+        "desc": "Use more tokens than last week"
+      },
+      "rush-hour": {
+        "title": "Rush hour",
+        "desc": "Have 3 days above your usual pace"
+      },
+      "double-shift": {
+        "title": "Double shift",
+        "desc": "Be active on both Saturday and Sunday"
+      },
+      "no-days-off": {
+        "title": "No days off",
+        "desc": "Be active every day this week"
+      },
+      "rolling-boil": {
+        "title": "Rolling boil",
+        "desc": "Be active 6 days in a row"
+      },
+      "signature-dish": {
+        "title": "Signature dish",
+        "desc": "Beat your best day of the last 4 weeks"
+      },
+      "dinner-rush": {
+        "title": "Dinner rush",
+        "desc": "Have 5 days above your usual pace"
+      },
+      "second-helping": {
+        "title": "Second helping",
+        "desc": "Use 25% more tokens than last week"
+      }
+    }
+  },
+  "trophies": {
+    "title": "Trophy case",
+    "manage": "Pin badges",
+    "empty": "No badges yet. Sync your usage and they start landing.",
+    "upNext": "Up next",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    }
+  },
+  "ticker": {
+    "label": "Board highlights",
+    "longestStreak": "longest streak",
+    "days": "{count}d",
+    "biggestClimb": "biggest climb",
+    "places": "+{count}",
+    "leadGap": "#1 leads by",
+    "newcomer": "new on the board",
+    "menu": "this week's orders",
+    "onTheBoard": "on the board"
+  },
+  "player": {
+    "label": "Your position",
+    "viewProfile": "your profile",
+    "chase": "<b>{gap}</b> behind <user></user>. Pass them for #{rank}.",
+    "lead": "You lead <user></user> by <b>{gap}</b>.",
+    "streakStart": "No streak running. Use any supported tool today to start one.",
+    "streakSafe": "Today is in. Your {count}-day streak is safe.",
+    "streakFrozen": "{days, plural, one {A free pass is holding your streak open.} other {Free passes have held your streak open for # days.}} Sync today to stop spending them.",
+    "streakPending": "Nothing synced for today yet. <time></time> left to keep your {count}-day streak.",
+    "streakPendingCovered": "Nothing synced for today yet. <time></time> left, and a free pass covers you if you miss it."
   }
 }

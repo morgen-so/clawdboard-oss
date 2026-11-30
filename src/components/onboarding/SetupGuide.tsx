@@ -11,7 +11,7 @@ export async function SetupGuide({ username, image }: SetupGuideProps) {
   const t = await getTranslations("onboarding");
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-8">
+    <div className="panel p-8">
       <div className="flex items-center gap-4">
         {image && (
           <Image

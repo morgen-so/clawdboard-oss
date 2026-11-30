@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* Header skeleton */}
       <header className="border-b border-border bg-background/80">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
@@ -31,7 +31,7 @@ export default function Loading() {
         </div>
 
         {/* Table skeleton */}
-        <div className="rounded-lg border border-border bg-surface">
+        <div className="panel">
           {/* Table header */}
           <div className="flex items-center border-b border-border px-4 py-3 gap-4">
             <div className="h-3 w-6 animate-pulse rounded bg-border" />

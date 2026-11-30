@@ -104,7 +104,7 @@ export default async function DeviceAuthPage({
   const isSuccess = params.success === "true";
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background overflow-hidden">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden">
       {/* Blurred leaderboard teaser behind the card */}
       {isSuccess && (
         <div className="absolute inset-0 flex flex-col items-center pt-6 blur-[3px] opacity-60 pointer-events-none select-none" aria-hidden="true">
@@ -136,7 +136,7 @@ export default async function DeviceAuthPage({
               </div>
             </div>
             {/* Your position */}
-            <div className="rounded-lg border border-border bg-surface/60 p-4 mb-4">
+            <div className="panel/60 p-4 mb-4">
               <div className="text-[11px] text-accent/60 mb-2">$ whoami</div>
               <div className="flex items-center gap-3">
                 <div className="h-9 w-9 rounded-full bg-foreground/20" />
@@ -145,7 +145,7 @@ export default async function DeviceAuthPage({
               </div>
             </div>
             {/* Table */}
-            <div className="rounded-lg border border-border bg-surface/40 overflow-hidden">
+            <div className="panel/40 overflow-hidden">
               {/* Table header */}
               <div className="flex items-center px-4 py-2.5 border-b border-border text-[11px] uppercase tracking-widest text-muted">
                 <span className="w-12">#</span>
@@ -197,7 +197,7 @@ export default async function DeviceAuthPage({
         </div>
       )}
 
-      <div className="relative z-10 w-full max-w-md rounded-lg border border-border bg-surface p-8">
+      <div className="relative z-10 w-full max-w-md panel p-8">
         <h1 className="font-display text-xl font-bold text-foreground">
           Authorize Device
           <span className="animate-blink ml-0.5 text-accent">_</span>

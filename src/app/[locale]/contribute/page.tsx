@@ -46,7 +46,7 @@ export default async function ContributePage() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* Header */}
       <Header
         subtitle="contribute"

@@ -190,7 +190,7 @@ export default async function ToolsPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd
         data={breadcrumbLd([
           { name: "Usage Statistics", item: `${BASE_URL}/stats` },
@@ -336,7 +336,7 @@ export default async function ToolsPage() {
           <p className="font-mono text-xs text-muted mb-4">
             {t("costShareDescription")}
           </p>
-          <div className="rounded-lg border border-border bg-surface p-6">
+          <div className="panel p-6">
             {totalCost > 0 && (
               <>
                 <div className="flex h-6 w-full overflow-hidden rounded-full border border-border">
@@ -406,7 +406,7 @@ export default async function ToolsPage() {
               return (
                 <div
                   key={tool.slug}
-                  className="rounded-lg border border-border bg-surface overflow-hidden"
+                  className="panel overflow-hidden"
                 >
                   {/* Tool header */}
                   <div
@@ -581,7 +581,7 @@ export default async function ToolsPage() {
 
         {/* ── Analysis ─────────────────────────────────────────────── */}
         <section
-          className="mb-14 rounded-lg border border-border bg-surface p-6"
+          className="mb-14 panel p-6"
           aria-labelledby="analysis-heading"
         >
           <h2

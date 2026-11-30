@@ -130,7 +130,7 @@ export function DatePicker({ value, onChange, min, max, label }: DatePickerProps
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-10 mt-1 w-[252px] rounded-lg border border-border bg-surface p-3 shadow-lg">
+        <div className="absolute top-full left-0 z-10 mt-1 w-[252px] panel p-3 shadow-lg">
           {/* Month/year header */}
           <div className="flex items-center justify-between mb-2">
             <button

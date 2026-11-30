@@ -64,7 +64,7 @@ export function UserNav({ name, image }: UserNavProps) {
     ? createPortal(
         <div
           ref={dropdownRef}
-          className="fixed z-[9999] w-48 rounded-lg border border-border bg-surface shadow-lg"
+          className="fixed z-[9999] w-48 panel shadow-lg"
           style={{ top: dropdownPos.top, right: dropdownPos.right }}
           role="menu"
         >

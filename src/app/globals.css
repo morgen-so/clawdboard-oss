@@ -21,19 +21,25 @@
 }
 
 /* ── Marigold Terminal Theme ──────────────────────── */
+/* Second service: the same black-and-marigold terminal, with more depth (a
+   lit backdrop, panels that catch the light) and an arcade HUD layered on top
+   for ranks, XP and orders. Marigold stays the only brand colour; ember is its
+   hot end for gradients, never a colour on its own. */
 
 :root {
-  --background: #09090b;
+  --background: #070708;
   --foreground: #fafafa;
-  --surface: #111113;
-  --surface-hover: #1a1a1f;
-  --border-color: #23232a;
-  --border-bright: #2e2e38;
-  --muted: #8e8ea3;
-  --dim: #6a6a7e;
+  --surface: #101013;
+  --surface-hover: #19191e;
+  --surface-raised: #16161b;
+  --border-color: #222229;
+  --border-bright: #33333e;
+  --muted: #9494a8;
+  --dim: #6c6c80;
   --accent: #F9A615;
-  --accent-bright: #FBC15B;
+  --accent-bright: #FFC65C;
   --accent-glow: rgba(249, 166, 21, 0.12);
+  --ember: #FF6B35;
   --success: #34d399;
   --danger: #f87171;
 }
@@ -43,6 +49,7 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
+  --color-surface-raised: var(--surface-raised);
   --color-border: var(--border-color);
   --color-border-bright: var(--border-bright);
   --color-muted: var(--muted);
@@ -50,11 +57,16 @@
   --color-accent: var(--accent);
   --color-accent-bright: var(--accent-bright);
   --color-accent-glow: var(--accent-glow);
+  --color-ember: var(--ember);
   --color-success: var(--success);
   --color-danger: var(--danger);
   --font-display: var(--font-syne);
   --font-mono: var(--font-fira-code);
+  --radius-lg: 0.875rem;
   --animate-blink: blink 1.2s step-end infinite;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-crown-bob: crown-bob 2.4s ease-in-out infinite;
+  --animate-urgent: urgent 1.6s ease-in-out infinite;
   --animate-streak-pulse: streak-pulse 2s ease-in-out infinite;
   --animate-streak-breathe: streak-breathe 3s ease-in-out infinite;
   --animate-streak-spin: streak-spin 8s linear infinite;
@@ -68,9 +80,210 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-fira-code), ui-monospace, monospace;
+}
+
+/* Backdrop: a marigold lamp over the top of the page and a faint grid that
+   fades out below the fold. Fixed, so long pages don't stretch it. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    radial-gradient(900px 420px at 50% -140px, rgba(249, 166, 21, 0.16), transparent 70%),
+    radial-gradient(600px 380px at 88% -60px, rgba(255, 107, 53, 0.07), transparent 70%);
+}
+
+body::after {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 75%);
+}
+
+/* The takeovers want a dead-black room. */
+html[data-carc] body::before,
+html[data-carc] body::after,
+html[data-eternal] body::before,
+html[data-eternal] body::after {
+  opacity: 0;
+}
+
+/* ── Surfaces ─────────────────────────────────────── */
+
+@layer components {
+  /* The standard card: a surface that catches the lamp along its top edge. */
+  .panel {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.028), transparent 96px),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.045),
+      0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* The same card, lit marigold: for the thing on the page that is about you. */
+  .panel-accent {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(249, 166, 21, 0.24);
+    background:
+      radial-gradient(120% 140% at 0% 0%, rgba(249, 166, 21, 0.1), transparent 55%),
+      linear-gradient(180deg, rgba(249, 166, 21, 0.035), rgba(249, 166, 21, 0.012)),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 198, 92, 0.1),
+      0 0 0 1px rgba(0, 0, 0, 0.4),
+      0 12px 40px -24px rgba(249, 166, 21, 0.35);
+  }
+
+  /* A recessed tile inside a panel (stat cells, order tickets). */
+  .well {
+    border-radius: 0.625rem;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    background: rgba(0, 0, 0, 0.32);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Primary action. */
+  .btn-primary {
+    background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+    color: var(--background);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 0 1px rgba(249, 166, 21, 0.4),
+      0 8px 24px -10px rgba(249, 166, 21, 0.6);
+    transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 0 1px rgba(249, 166, 21, 0.5),
+      0 10px 32px -8px rgba(249, 166, 21, 0.75);
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  /* Small all-caps label that sits above a section: "// THIS WEEK". */
+  .eyebrow {
+    font-family: var(--font-fira-code), ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* Headline numbers and names, in marigold running hot. */
+  .text-marigold {
+    background: linear-gradient(100deg, var(--accent-bright) 0%, var(--accent) 45%, var(--ember) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* XP / progress bar, cut into cells like a game HUD. Width comes from
+     --value (0 to 100); the cells are a mask, so any fill works. */
+  .hud-bar {
+    position: relative;
+    height: 8px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  }
+
+  .hud-bar > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--value, 0) * 1%);
+    background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+    box-shadow: 0 0 12px rgba(249, 166, 21, 0.6);
+    transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .hud-bar[data-tone="done"] > span {
+    background: linear-gradient(90deg, #10b981, var(--success));
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
+  }
+
+  /* An order ticket: torn along the top like it came off the printer. */
+  .ticket {
+    position: relative;
+    border-radius: 2px 2px 0.625rem 0.625rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  }
+
+  .ticket::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -5px;
+    height: 6px;
+    background:
+      linear-gradient(135deg, transparent 4px, rgba(255, 255, 255, 0.055) 4px) 0 0 / 8px 6px repeat-x,
+      linear-gradient(225deg, transparent 4px, rgba(255, 255, 255, 0.055) 4px) 0 0 / 8px 6px repeat-x;
+    -webkit-mask-image: linear-gradient(#000, #000);
+    mask-image: linear-gradient(#000, #000);
+  }
+
+  .ticket[data-done="true"] {
+    border-color: rgba(52, 211, 153, 0.22);
+    background: linear-gradient(180deg, rgba(52, 211, 153, 0.07), rgba(52, 211, 153, 0.02));
+  }
+
+  /* "ORDER UP" rubber stamp. */
+  .stamp {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
+  }
+
+  /* Ticker tape along the top of the board. */
+  .ticker {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 48s linear infinite;
+  }
+
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
 }
 
 /* ── Focus ring (keyboard accessibility) ──────────── */
@@ -113,6 +326,75 @@ body {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
 }
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes crown-bob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+
+@keyframes urgent {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Two copies of the tape sit side by side; sliding one copy's width loops it. */
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes toast-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.94); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes toast-out {
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes stamp-in {
+  0% { opacity: 0; transform: rotate(-4deg) scale(2.2); }
+  70% { opacity: 1; transform: rotate(-4deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+
+/* The crab line (Konami code): sideways across the bottom, once. */
+@keyframes conga {
+  from { transform: translateX(-140px); }
+  to { transform: translateX(calc(100vw + 140px)); }
+}
+
+.conga-crab {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 64px;
+  animation: conga 7s linear both;
+  animation-delay: calc(var(--i, 0) * 0.42s);
+}
+
+.conga-crab > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: carc-bop 0.4s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate;
+  animation-delay: calc(var(--i, 0) * -0.13s);
+}
+
+.conga-crab .carc-claw-l,
+.conga-crab .carc-claw-r {
+  transform-box: fill-box;
+  animation: carc-snap-l 0.2s ease-in-out infinite alternate;
+}
+
+.conga-crab .carc-claw-l { transform-origin: 100% 100%; }
+.conga-crab .carc-claw-r { transform-origin: 0% 100%; animation-name: carc-snap-r; }
 
 @keyframes fadeInUp {
   from {
@@ -864,6 +1146,22 @@ html[data-eternal] [data-celebration]:not([data-celebration="eternal"]) {
 @media (prefers-reduced-motion: reduce) {
   .row-stagger {
     animation: none;
+  }
+  .ticker-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .ticker-track > [aria-hidden="true"] {
+    display: none;
+  }
+  .hud-bar > span {
+    transition: none;
+  }
+  .animate-pop-in,
+  .animate-crown-bob,
+  .animate-urgent {
+    animation: none !important;
   }
   .animate-streak-pulse,
   .animate-streak-breathe,

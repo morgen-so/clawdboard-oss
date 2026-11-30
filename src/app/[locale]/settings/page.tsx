@@ -81,7 +81,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header
         subtitle="settings"
         rightContent={
@@ -94,7 +94,7 @@ export default async function SettingsPage() {
 
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
         {/* Profile */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("profile")}
@@ -144,7 +144,7 @@ export default async function SettingsPage() {
         </section>
 
         {/* Badges & Kitchen Rank */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("badgesAndKitchenRank")}
@@ -161,7 +161,7 @@ export default async function SettingsPage() {
         </section>
 
         {/* Sync Status */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("syncStatus")}

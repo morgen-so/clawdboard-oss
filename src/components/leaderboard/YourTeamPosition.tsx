@@ -14,7 +14,7 @@ interface YourTeamPositionProps {
 
 export function YourTeamPosition({ team, publicRow }: YourTeamPositionProps) {
   return (
-    <div className="mb-4 rounded-lg border border-accent/20 bg-accent/[0.03]">
+    <div className="mb-4 panel-accent">
       <div className="px-4 pt-3 pb-1">
         <span className="font-mono text-[10px] tracking-widest text-accent/60 font-medium">
           <span className="text-accent/40 select-none">$ </span>team

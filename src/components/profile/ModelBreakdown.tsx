@@ -33,7 +33,7 @@ export function ModelBreakdown({ data }: ModelBreakdownProps) {
 
   if (data.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-6">
+      <div className="panel p-6">
         <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           {t("modelBreakdown")}
           <InfoTooltip text="Estimated cost and token usage per Claude model based on API consumption and published pricing." />
@@ -52,7 +52,7 @@ export function ModelBreakdown({ data }: ModelBreakdownProps) {
   const chartHeight = Math.max(250, chartData.length * 40);
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
+    <div className="panel p-6">
       <h3 className="text-lg font-semibold text-foreground mb-4">
         {t("modelBreakdown")}
       </h3>

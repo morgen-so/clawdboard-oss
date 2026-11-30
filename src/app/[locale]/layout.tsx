@@ -11,6 +11,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ClientAnalytics } from "@/components/layout/ClientAnalytics";
 import { ActivityTracker } from "@/components/layout/ActivityTracker";
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget";
+import { KonamiCrabs } from "@/components/layout/KonamiCrabs";
 import { JsonLd } from "@/components/ui/JsonLd";
 
 const syne = Syne({
@@ -116,6 +117,7 @@ export default async function LocaleLayout({
           <Footer />
           <ActivityTracker />
           <FeedbackWidget />
+          <KonamiCrabs />
         </NextIntlClientProvider>
         <ClientAnalytics />
       </body>

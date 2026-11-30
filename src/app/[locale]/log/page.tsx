@@ -40,7 +40,7 @@ export default function LogPage() {
   const groups = groupByMonth(logEntries);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd data={breadcrumbLd([{ name: "Changelog" }])} />
 
       <Header

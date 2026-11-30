@@ -12,6 +12,35 @@ export interface LogEntry {
 
 export const logEntries: LogEntry[] = [
   {
+    date: "2026-11-30",
+    items: [
+      {
+        title: "Weekly orders",
+        type: "feature",
+        description:
+          "Every Monday the kitchen posts a menu of three orders: a starter, a main and a chef's special, the same for everyone. They ask for things like three active days, four days in a row, or more tokens than your own last week. Each one pays XP and clearing all three adds a clean-plate bonus. Orders are measured against your own history, never against anyone else's spend, so a small account plays the same game as a big one. Your progress is on your profile and on the leaderboard, with an \"Order up!\" when one lands.",
+      },
+      {
+        title: "Stars above Master Chef",
+        type: "feature",
+        description:
+          "Order XP counts towards your kitchen rank, and there are three new ranks past Master Chef: One-Star, Two-Star and Three-Star Chef. Badges alone no longer get you to the top; the stars are earned week by week. Six new badges mark your first order, your tenth and fiftieth, and your first, fourth and twelfth clean plate.",
+      },
+      {
+        title: "A podium, a player card and a trophy case",
+        type: "feature",
+        description:
+          "The top three now stand on a podium above the table, crown included. Signed in, you get a player card with your rank, XP bar, this week's orders, exactly how many dollars separate you from the person above you, and whether today's streak day is in yet. Profiles show every badge you've earned as a medal, coloured by how rare it is, and yours also shows the three badges you're closest to.",
+      },
+      {
+        title: "A fresh coat of marigold",
+        type: "improvement",
+        description:
+          "Same black-and-marigold terminal, more depth: a lit backdrop, cards that catch the light, segmented progress bars, a ticker of what's happening on the board, and a header that finally has navigation. There's also something in there for people who remember a certain cheat code.",
+      },
+    ],
+  },
+  {
     date: "2026-11-17",
     items: [
       {

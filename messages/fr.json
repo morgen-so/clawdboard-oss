@@ -41,6 +41,10 @@
     "es": "Español"
   },
   "nav": {
+    "primary": "Navigation principale",
+    "leaderboard": "classement",
+    "teams": "teams",
+    "stats": "stats",
     "myTeam": "mon équipe",
     "settings": "paramètres",
     "signOut": "se déconnecter",
@@ -144,8 +148,6 @@
     "badge": "Badge",
     "top": "Top {percent}%",
     "on": "dans",
-    "noBadgesPinned": "Aucun badge épinglé.",
-    "pinBadgesInSettings": "Épingler des badges dans les paramètres",
     "passes": "Jokers",
     "passesBanked": "{count, plural, =0 {aucun en réserve} one {# en réserve} other {# en réserve}}",
     "passesEarnedTotal": "{count, plural, one {# gagné} other {# gagnés}}",
@@ -214,7 +216,8 @@
       "daily-tokens": "Tokens quotidiens",
       "monthly-spend": "Dépenses mensuelles",
       "monthly-days": "Activité mensuelle",
-      "perfect-month": "Mois parfait"
+      "perfect-month": "Mois parfait",
+      "orders": "Commandes de la semaine"
     }
   },
   "timeAgo": {
@@ -230,7 +233,7 @@
     "teams": "Teams",
     "vibeCodersOnBoard": "{count} vibe coders au classement",
     "orSignUpWithGithub": "ou inscrivez-vous avec GitHub",
-    "heroHeadline": "Le #1 vibe coder a dépensé {topCost} cette semaine. Où vous situez-vous ?",
+    "heroHeadline": "Le #1 vibe coder a dépensé <hl>{topCost}</hl> cette semaine. Où vous situez-vous ?",
     "heroDescription": "Suivez votre utilisation de Claude Code, OpenCode, Codex CLI, Gemini CLI, GitHub Copilot CLI, Antigravity, Pi, Hermes et DeepSeek Harness. Comparez les coûts, les séries et les modèles avec des développeurs du monde entier. Gratuit et open-source.",
     "heroTotalSpent": "total dépensé en vibecoding",
     "heroTokens": "tokens consommés",
@@ -475,7 +478,9 @@
     "q16": "Comment installer le plugin ?",
     "a16": "Installez-le depuis GitHub en exécutant \"claude plugin add --from https://github.com/jim540/clawdboard-plugin\" dans votre terminal. Vous aurez d'abord besoin d'un compte clawdboard gratuit -- connectez-vous sur clawdboard.ai avec GitHub, puis exécutez \"npx clawdboard auth\" pour lier votre machine.",
     "q17": "Que sont les jokers de série ?",
-    "a17": "Tous les 75 jours de série ininterrompue, vous gagnez un joker. Un joker couvre exactement un jour manqué : votre série survit, et le jour couvert apparaît en bleu sur votre grille d'activité. Les jokers non utilisés s'accumulent, donc trois jokers en réserve couvrent trois jours manqués, groupés ou espacés. Le jour couvert par un joker n'augmente pas votre compteur -- le nombre reste un décompte des jours où vous étiez vraiment là. Les jokers se comptent à partir de votre série en cours et ne couvrent que les jours manqués depuis le lancement : une série déjà interrompue le reste. Vos jokers sont privés : vous seul voyez ce que vous avez en réserve ou si un joker maintient votre série. Les autres ne voient que le nombre de jours."
+    "a17": "Tous les 75 jours de série ininterrompue, vous gagnez un joker. Un joker couvre exactement un jour manqué : votre série survit, et le jour couvert apparaît en bleu sur votre grille d'activité. Les jokers non utilisés s'accumulent, donc trois jokers en réserve couvrent trois jours manqués, groupés ou espacés. Le jour couvert par un joker n'augmente pas votre compteur -- le nombre reste un décompte des jours où vous étiez vraiment là. Les jokers se comptent à partir de votre série en cours et ne couvrent que les jours manqués depuis le lancement : une série déjà interrompue le reste. Vos jokers sont privés : vous seul voyez ce que vous avez en réserve ou si un joker maintient votre série. Les autres ne voient que le nombre de jours.",
+    "q18": "Que sont les commandes de la semaine ?",
+    "a18": "Chaque lundi à 00:00 UTC, la cuisine affiche un menu de trois commandes, le même pour tout le monde : une entrée, un plat et une suggestion du chef. Elles demandent par exemple d'être actif trois jours, quatre jours de suite, ou d'utiliser plus de tokens que la semaine précédente. En terminer une rapporte de l'XP (2, 4 et 6), et finir les trois dans la semaine ajoute un bonus « assiette vide » de 3 XP. Les commandes se mesurent à votre propre utilisation récente, jamais à celle des autres et jamais en dollars : tout le monde joue au même jeu. L'XP des commandes s'ajoute à celle des badges et compte pour votre rang en cuisine, y compris les trois rangs étoilés au-dessus de Master Chef. Votre progression s'affiche sur votre profil et, une fois connecté, sur le classement."
   },
   "contribute": {
     "heading": "Contribuer",
@@ -816,5 +821,127 @@
       "default": "Voici comment vous vous êtes classé.",
       "tapToContinue": "touchez pour continuer"
     }
+  },
+  "quests": {
+    "title": "Les commandes de la semaine",
+    "explainer": "Trois commandes par semaine, le même menu pour tout le monde. Terminez-en une pour gagner de l'XP, les trois pour un bonus. Les commandes comptent les jours où vous avez utilisé un outil pris en charge ; « votre rythme habituel » est la moyenne de vos jours actifs sur les 4 dernières semaines, en tokens. Nouveau menu chaque lundi à 00:00 UTC.",
+    "seasonWeek": "Saison {season} · Semaine {week}",
+    "resetsIn": "nouveau menu dans {time}",
+    "durationDays": "{days} j {hours} h",
+    "durationHours": "{hours} h {minutes} min",
+    "durationMinutes": "{minutes} min",
+    "course": {
+      "starter": "Entrée",
+      "main": "Plat",
+      "special": "Suggestion du chef"
+    },
+    "xpReward": "+{xp} XP",
+    "progressDays": "{value}/{target} jours",
+    "progressTokens": "{value} / {target}",
+    "done": "Envoyé",
+    "served": "{done}/{total} servies",
+    "xpOfXp": "{earned}/{total} XP",
+    "cleanPlateDone": "Assiette vide ! Les trois sont servies, bonus de +{xp} XP",
+    "cleanPlateHint": "Terminez les trois pour une assiette vide : bonus de +{xp} XP",
+    "cleanPlateHintOther": "Les trois dans la même semaine, c'est une assiette vide : bonus de +{xp} XP",
+    "totalServed": "{count, plural, one {# commande servie} other {# commandes servies}}",
+    "totalCleared": "{count, plural, one {# assiette vide} other {# assiettes vides}}",
+    "clearStreak": "{count} semaines complètes d'affilée",
+    "toastEyebrow": "Ça part !",
+    "toastCleanPlateEyebrow": "Assiette vide !",
+    "toastCleanPlate": "Les trois commandes sont servies",
+    "items": {
+      "mise-en-place": {
+        "title": "Mise en place",
+        "desc": "Soyez actif 3 jours cette semaine"
+      },
+      "weekend-shift": {
+        "title": "Service du week-end",
+        "desc": "Soyez actif samedi ou dimanche"
+      },
+      "back-to-back": {
+        "title": "Coup sur coup",
+        "desc": "Soyez actif 2 jours de suite"
+      },
+      "warm-up": {
+        "title": "Mise en chauffe",
+        "desc": "Faites 1 journée au-dessus de votre rythme habituel"
+      },
+      "full-service": {
+        "title": "Service complet",
+        "desc": "Soyez actif 5 jours cette semaine"
+      },
+      "on-a-roll": {
+        "title": "Sur la lancée",
+        "desc": "Soyez actif 4 jours de suite"
+      },
+      "turn-up-the-heat": {
+        "title": "Feu vif",
+        "desc": "Utilisez plus de tokens que la semaine dernière"
+      },
+      "rush-hour": {
+        "title": "Coup de feu",
+        "desc": "Faites 3 journées au-dessus de votre rythme habituel"
+      },
+      "double-shift": {
+        "title": "Double service",
+        "desc": "Soyez actif samedi et dimanche"
+      },
+      "no-days-off": {
+        "title": "Sans jour de repos",
+        "desc": "Soyez actif tous les jours de la semaine"
+      },
+      "rolling-boil": {
+        "title": "À gros bouillons",
+        "desc": "Soyez actif 6 jours de suite"
+      },
+      "signature-dish": {
+        "title": "Plat signature",
+        "desc": "Battez votre meilleure journée des 4 dernières semaines"
+      },
+      "dinner-rush": {
+        "title": "Le rush du soir",
+        "desc": "Faites 5 journées au-dessus de votre rythme habituel"
+      },
+      "second-helping": {
+        "title": "Du rab",
+        "desc": "Utilisez 25 % de tokens de plus que la semaine dernière"
+      }
+    }
+  },
+  "trophies": {
+    "title": "Vitrine à trophées",
+    "manage": "Épingler des badges",
+    "empty": "Pas encore de badge. Synchronisez votre utilisation et ils arriveront.",
+    "upNext": "À portée de main",
+    "rarity": {
+      "common": "Commun",
+      "uncommon": "Peu commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "legendary": "Légendaire"
+    }
+  },
+  "ticker": {
+    "label": "Temps forts du classement",
+    "longestStreak": "plus longue série",
+    "days": "{count} j",
+    "biggestClimb": "plus forte hausse",
+    "places": "+{count}",
+    "leadGap": "avance du n° 1",
+    "newcomer": "nouveau au classement",
+    "menu": "commandes de la semaine",
+    "onTheBoard": "au classement"
+  },
+  "player": {
+    "label": "Votre position",
+    "viewProfile": "votre profil",
+    "chase": "<b>{gap}</b> de retard sur <user></user>. Passez devant pour prendre la place n° {rank}.",
+    "lead": "Vous devancez <user></user> de <b>{gap}</b>.",
+    "streakStart": "Aucune série en cours. Utilisez un outil pris en charge aujourd'hui pour en lancer une.",
+    "streakSafe": "Aujourd'hui est compté. Votre série de {count} jours est à l'abri.",
+    "streakFrozen": "{days, plural, one {Un joker maintient votre série.} other {Des jokers maintiennent votre série depuis # jours.}} Synchronisez aujourd'hui pour arrêter d'en dépenser.",
+    "streakPending": "Rien de synchronisé pour aujourd'hui. Il reste <time></time> pour garder votre série de {count} jours.",
+    "streakPendingCovered": "Rien de synchronisé pour aujourd'hui. Il reste <time></time>, et un joker vous couvre en cas d'oubli."
   }
 }

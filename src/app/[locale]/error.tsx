@@ -11,7 +11,7 @@ export default function Error({
   const t = useTranslations("errors");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center px-4">
       <div className="flex flex-col items-center gap-4 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full border border-danger/30 bg-danger/10">
           <span className="text-3xl font-bold text-danger">!</span>

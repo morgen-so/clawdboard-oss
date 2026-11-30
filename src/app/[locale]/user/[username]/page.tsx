@@ -37,7 +37,9 @@ import { computeStreakState } from "@/lib/streak";
 import { TRANSCENDENT_MIN_DAYS } from "@/lib/streak-tiers";
 import { buildCarcinizationRun } from "@/lib/carcinization-run";
 import { computeFullBadgeState } from "@/lib/badges";
-import { PinnedBadges } from "@/components/profile/PinnedBadges";
+import { TrophyCase } from "@/components/profile/TrophyCase";
+import { QuestBoard } from "@/components/game/QuestBoard";
+import { QuestToaster } from "@/components/game/QuestToaster";
 import { BadgeUnlockModal } from "@/components/profile/BadgeUnlockModal";
 import { StreakCelebration } from "@/components/profile/StreakCelebration";
 import { StreakPassCelebration } from "@/components/profile/StreakPassCelebration";
@@ -64,7 +66,7 @@ const UsageChart = nextDynamic(
     })),
   {
     loading: () => (
-      <div className="rounded-lg border border-border bg-surface p-6 h-[364px]">
+      <div className="panel p-6 h-[364px]">
         <div className="h-5 w-40 animate-pulse rounded bg-border/50" />
         <div className="mt-6 flex h-[260px] items-end gap-2 border-b border-l border-border/60 pl-2 pb-1">
           {[38, 62, 48, 74, 55, 81, 46].map((h, i) => (
@@ -87,7 +89,7 @@ const ModelBreakdown = nextDynamic(
     })),
   {
     loading: () => (
-      <div className="rounded-lg border border-border bg-surface p-6 h-[300px]">
+      <div className="panel p-6 h-[300px]">
         <div className="h-5 w-44 animate-pulse rounded bg-border/50" />
         <div className="mt-6 space-y-3">
           {[72, 58, 44, 32, 22, 14].map((w, i) => (
@@ -289,7 +291,7 @@ export default async function UserProfilePage({
     summary.totalCacheCreation +
     summary.totalCacheRead;
 
-  const { badges, totalXp, kitchenRank, xpProgress, allEarnedIds, newlyEarnedIds, isFirstComputation } =
+  const { badges, totalXp, kitchenRank, xpProgress, questLog, allEarnedIds, newlyEarnedIds, isFirstComputation } =
     computeFullBadgeState(allDailyData, rank, (user.earnedBadges ?? []) as string[]);
 
   // Persist newly earned badges after response (serverless-safe), then
@@ -303,11 +305,7 @@ export default async function UserProfilePage({
     });
   }
 
-  // Get pinned badges
   const pinnedBadgeIds = (user.pinnedBadges as string[]) ?? [];
-  const pinnedBadges = badges.filter(
-    (b) => b.earned && pinnedBadgeIds.includes(b.definition.id)
-  );
 
   const baseUrl = BASE_URL;
   const profileUrl = `${baseUrl}/user/${encodeURIComponent(user.githubUsername ?? username)}`;
@@ -362,7 +360,7 @@ export default async function UserProfilePage({
   };
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd data={breadcrumbLd([{ name: displayUsername }])} />
       <JsonLd data={personLd} />
 
@@ -425,6 +423,14 @@ export default async function UserProfilePage({
         />
       )}
 
+      {/* "Order up!" for orders finished since the owner last looked */}
+      {isOwner && (
+        <QuestToaster
+          username={user.githubUsername ?? username}
+          week={questLog.current}
+        />
+      )}
+
       {/* Main content */}
         <main className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -446,6 +452,9 @@ export default async function UserProfilePage({
             rank={rank}
             streak={visibleStreak}
             teams={publicTeams}
+            kitchenRank={kitchenRank}
+            totalXp={totalXp}
+            xpProgress={xpProgress}
           >
             <div className="flex items-center gap-2">
               <ShareButtons
@@ -471,6 +480,10 @@ export default async function UserProfilePage({
           {/* Join CTA for unauthenticated visitors */}
           {!session?.user && <ProfileJoinCta />}
 
+          {/* This week's orders: derived from the daily usage already shown
+              on this page, so visitors see it too. */}
+          <QuestBoard questLog={questLog} isOwner={isOwner} />
+
           {userRecaps.length > 0 && <RecapStrip recaps={userRecaps} />}
 
           <ActivityGrid
@@ -480,9 +493,9 @@ export default async function UserProfilePage({
 
           {isOwner && <StreakPasses streak={streak} />}
 
-          <PinnedBadges
-            pinnedBadges={pinnedBadges}
-            kitchenRank={kitchenRank}
+          <TrophyCase
+            badges={badges}
+            pinnedBadgeIds={pinnedBadgeIds}
             isOwner={isOwner}
           />
 

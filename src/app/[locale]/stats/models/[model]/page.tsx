@@ -208,7 +208,7 @@ export default async function ModelPage({ params }: PageProps) {
   };
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd
         data={breadcrumbLd([
           { name: "Usage Statistics", item: `${BASE_URL}/stats` },
@@ -402,7 +402,7 @@ export default async function ModelPage({ params }: PageProps) {
 
         {/* ── Token breakdown ────────────────────────────────────── */}
         <section
-          className="mb-14 rounded-lg border border-border bg-surface p-6"
+          className="mb-14 panel p-6"
           aria-labelledby="tokens-heading"
         >
           <h2
@@ -482,7 +482,7 @@ export default async function ModelPage({ params }: PageProps) {
 
         {/* ── Cost analysis ──────────────────────────────────────── */}
         <section
-          className="mb-14 rounded-lg border border-border bg-surface p-6"
+          className="mb-14 panel p-6"
           aria-labelledby="cost-heading"
         >
           <h2
@@ -545,7 +545,7 @@ export default async function ModelPage({ params }: PageProps) {
                   <Link
                     key={m.modelName}
                     href={`/stats/models/${mSlug}`}
-                    className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/40 hover:bg-surface-hover"
+                    className="flex items-center gap-3 panel p-4 transition-colors hover:border-accent/40 hover:bg-surface-hover"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">

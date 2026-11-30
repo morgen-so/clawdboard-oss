@@ -72,7 +72,7 @@ export function TeamSettings({
       {isOwner && (
         <>
           {/* Access & Invites */}
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="panel p-4">
             <h3 className="mb-3 font-display text-sm font-bold text-foreground">
               {t("accessAndInvites")}
             </h3>
@@ -109,7 +109,7 @@ export function TeamSettings({
           </section>
 
           {/* Team Name */}
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="panel p-4">
             <h3 className="mb-3 font-display text-sm font-bold text-foreground">
               {t("teamName")}
             </h3>
@@ -136,7 +136,7 @@ export function TeamSettings({
           </section>
 
           {/* Cooking Link */}
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="panel p-4">
             <h3 className="mb-3 font-display text-sm font-bold text-foreground">
               &#129489;&#8205;&#127859; {t("cookingLink")}
             </h3>
@@ -193,7 +193,7 @@ export function TeamSettings({
           </section>
 
           {/* Public Visibility */}
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="panel p-4">
             <h3 className="mb-2 font-display text-sm font-bold text-foreground">
               {t("publicVisibility")}
             </h3>
@@ -219,7 +219,7 @@ export function TeamSettings({
           </section>
 
           {/* Members */}
-          <section className="rounded-lg border border-border bg-surface p-4">
+          <section className="panel p-4">
             <h3 className="mb-3 font-display text-sm font-bold text-foreground">
               {t("membersCount", { count: activeMembers.length })}
             </h3>

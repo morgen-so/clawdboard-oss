@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: seoAlternates("/faq"),
 };
 
-const FAQ_COUNT = 17;
+const FAQ_COUNT = 18;
 
 export default async function FaqPage() {
   const t = await getTranslations("faq");
@@ -28,7 +28,7 @@ export default async function FaqPage() {
 
   // JSON-LD structured data for Google rich results (uses translated text)
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* JSON-LD */}
       <JsonLd data={faqPageLd(faqs)} />
       <JsonLd data={breadcrumbLd([{ name: "FAQ" }])} />

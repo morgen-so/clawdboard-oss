@@ -155,7 +155,7 @@ export function ActivityGrid({
   }, [data, frozenSet]);
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
+    <div className="panel p-6">
       <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
         {t("activity")}
         <InfoTooltip text="Daily estimated AI coding costs over the past year. Intensity is based on quartiles of your active days." />

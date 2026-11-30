@@ -168,7 +168,7 @@ export function CompareControl({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-foreground/80 transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+        className="flex items-center gap-1 panel px-2.5 py-1.5 font-mono text-xs font-medium text-foreground/80 transition-colors hover:bg-surface-hover hover:text-foreground focus:outline-none focus:ring-1 focus:ring-accent"
       >
         <svg
           className="h-3 w-3"
@@ -184,7 +184,7 @@ export function CompareControl({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-64 rounded-lg border border-border bg-surface p-2 shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-1 w-64 panel p-2 shadow-lg">
           <input
             ref={inputRef}
             type="text"

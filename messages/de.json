@@ -41,6 +41,10 @@
     "es": "Español"
   },
   "nav": {
+    "primary": "Hauptnavigation",
+    "leaderboard": "rangliste",
+    "teams": "teams",
+    "stats": "statistiken",
     "myTeam": "mein Team",
     "settings": "Einstellungen",
     "signOut": "abmelden",
@@ -91,7 +95,7 @@
     "teams": "Teams",
     "vibeCodersOnBoard": "{count} Vibe Coders in der Rangliste",
     "orSignUpWithGithub": "oder registriere dich mit GitHub",
-    "heroHeadline": "Der #1 Vibe Coder hat diese Woche {topCost} ausgegeben. Wo stehst du?",
+    "heroHeadline": "Der #1 Vibe Coder hat diese Woche <hl>{topCost}</hl> ausgegeben. Wo stehst du?",
     "heroDescription": "Verfolge deine Claude Code, OpenCode, Codex CLI, Gemini CLI, GitHub Copilot CLI, Antigravity, Pi, Hermes und DeepSeek Harness Nutzung. Vergleiche Kosten, Streaks und Modell-Aufschlüsselungen mit Entwicklern weltweit. Kostenlos und Open-Source.",
     "heroTotalSpent": "insgesamt für Vibecoding",
     "heroTokens": "Tokens verbraucht",
@@ -236,8 +240,6 @@
     "badge": "Badge",
     "top": "Top {percent}%",
     "on": "in",
-    "noBadgesPinned": "Keine Abzeichen angepinnt.",
-    "pinBadgesInSettings": "Abzeichen in den Einstellungen anpinnen",
     "passes": "Freitickets",
     "passesBanked": "{count, plural, =0 {keins übrig} one {# übrig} other {# übrig}}",
     "passesEarnedTotal": "{count, plural, one {# verdient} other {# verdient}}",
@@ -306,7 +308,8 @@
       "daily-tokens": "Tägliche Tokens",
       "monthly-spend": "Monatliche Ausgaben",
       "monthly-days": "Monatliche Aktivität",
-      "perfect-month": "Perfekter Monat"
+      "perfect-month": "Perfekter Monat",
+      "orders": "Bestellungen der Woche"
     }
   },
   "timeAgo": {
@@ -475,7 +478,9 @@
     "q16": "Wie installiere ich das Plugin?",
     "a16": "Installiere es von GitHub, indem du \"claude plugin add --from https://github.com/jim540/clawdboard-plugin\" in deinem Terminal ausführst. Du brauchst zuerst ein kostenloses clawdboard-Konto -- melde dich auf clawdboard.ai mit GitHub an und führe dann \"npx clawdboard auth\" aus, um deinen Rechner zu verknüpfen.",
     "q17": "Was sind Freitickets für die Serie?",
-    "a17": "Alle 75 Tage einer ungebrochenen Serie gibt es ein Freiticket. Ein Ticket deckt genau einen verpassten Tag ab: die Serie hält, und der abgedeckte Tag erscheint blau in deinem Aktivitätsraster. Ungenutzte Tickets sammeln sich an, drei übrige Tickets decken also drei verpasste Tage ab, zusammenhängend oder verteilt. Der abgedeckte Tag zählt nicht zur Serie -- die Zahl bleibt ein Zähler der Tage, an denen du wirklich da warst. Tickets zählen ab deiner aktuellen Serie und decken nur Tage ab, die seit dem Start verpasst wurden: eine bereits gerissene Serie bleibt gerissen. Deine Tickets sind privat: nur du siehst, was du übrig hast oder ob ein Ticket deine Serie gerade hält. Alle anderen sehen nur die Zahl."
+    "a17": "Alle 75 Tage einer ungebrochenen Serie gibt es ein Freiticket. Ein Ticket deckt genau einen verpassten Tag ab: die Serie hält, und der abgedeckte Tag erscheint blau in deinem Aktivitätsraster. Ungenutzte Tickets sammeln sich an, drei übrige Tickets decken also drei verpasste Tage ab, zusammenhängend oder verteilt. Der abgedeckte Tag zählt nicht zur Serie -- die Zahl bleibt ein Zähler der Tage, an denen du wirklich da warst. Tickets zählen ab deiner aktuellen Serie und decken nur Tage ab, die seit dem Start verpasst wurden: eine bereits gerissene Serie bleibt gerissen. Deine Tickets sind privat: nur du siehst, was du übrig hast oder ob ein Ticket deine Serie gerade hält. Alle anderen sehen nur die Zahl.",
+    "q18": "Was sind die Bestellungen der Woche?",
+    "a18": "Jeden Montag um 00:00 UTC hängt die Küche ein Menü mit drei Bestellungen aus, für alle dasselbe: eine Vorspeise, einen Hauptgang und eine Empfehlung des Hauses. Gefragt ist zum Beispiel, an drei Tagen aktiv zu sein, vier Tage in Folge, oder mehr Tokens zu verbrauchen als in der Vorwoche. Eine erledigte Bestellung bringt XP (2, 4 und 6), und wer alle drei in einer Woche schafft, bekommt 3 XP Bonus für den leeren Teller. Gemessen wird an deiner eigenen Nutzung der letzten Wochen, nie an der von anderen und nie in Dollar, also spielen alle dasselbe Spiel. Die XP aus Bestellungen kommen zu den XP aus Abzeichen dazu und zählen für deinen Küchenrang, auch für die drei Sterne-Ränge über Master Chef. Deinen Fortschritt siehst du auf deinem Profil und, wenn du angemeldet bist, in der Rangliste."
   },
   "contribute": {
     "heading": "Beitragen",
@@ -816,5 +821,127 @@
       "default": "So hast du abgeschnitten.",
       "tapToContinue": "tippen, um fortzufahren"
     }
+  },
+  "quests": {
+    "title": "Bestellungen der Woche",
+    "explainer": "Drei Bestellungen pro Woche, dasselbe Menü für alle. Eine erledigte bringt XP, alle drei einen Bonus. Gezählt werden Tage, an denen du ein unterstütztes Tool genutzt hast; dein „übliches Tempo“ ist der Durchschnitt deiner aktiven Tage der letzten 4 Wochen, in Tokens. Neues Menü jeden Montag um 00:00 UTC.",
+    "seasonWeek": "Saison {season} · Woche {week}",
+    "resetsIn": "neues Menü in {time}",
+    "durationDays": "{days} T {hours} Std",
+    "durationHours": "{hours} Std {minutes} Min",
+    "durationMinutes": "{minutes} Min",
+    "course": {
+      "starter": "Vorspeise",
+      "main": "Hauptgang",
+      "special": "Empfehlung des Hauses"
+    },
+    "xpReward": "+{xp} XP",
+    "progressDays": "{value}/{target} Tage",
+    "progressTokens": "{value} / {target}",
+    "done": "Serviert",
+    "served": "{done}/{total} serviert",
+    "xpOfXp": "{earned}/{total} XP",
+    "cleanPlateDone": "Teller leer! Alle drei serviert, +{xp} XP Bonus",
+    "cleanPlateHint": "Alle drei erledigen für einen leeren Teller: +{xp} XP Bonus",
+    "cleanPlateHintOther": "Alle drei in einer Woche ergeben einen leeren Teller: +{xp} XP Bonus",
+    "totalServed": "{count, plural, one {# Bestellung serviert} other {# Bestellungen serviert}}",
+    "totalCleared": "{count, plural, one {# leerer Teller} other {# leere Teller}}",
+    "clearStreak": "{count} komplette Wochen in Folge",
+    "toastEyebrow": "Bestellung fertig!",
+    "toastCleanPlateEyebrow": "Teller leer!",
+    "toastCleanPlate": "Alle drei Bestellungen serviert",
+    "items": {
+      "mise-en-place": {
+        "title": "Mise en place",
+        "desc": "An 3 Tagen dieser Woche aktiv sein"
+      },
+      "weekend-shift": {
+        "title": "Wochenendschicht",
+        "desc": "Am Samstag oder Sonntag aktiv sein"
+      },
+      "back-to-back": {
+        "title": "Schlag auf Schlag",
+        "desc": "2 Tage in Folge aktiv sein"
+      },
+      "warm-up": {
+        "title": "Vorheizen",
+        "desc": "1 Tag über deinem üblichen Tempo liegen"
+      },
+      "full-service": {
+        "title": "Voller Service",
+        "desc": "An 5 Tagen dieser Woche aktiv sein"
+      },
+      "on-a-roll": {
+        "title": "Gut in Fahrt",
+        "desc": "4 Tage in Folge aktiv sein"
+      },
+      "turn-up-the-heat": {
+        "title": "Hitze hochdrehen",
+        "desc": "Mehr Tokens als letzte Woche verbrauchen"
+      },
+      "rush-hour": {
+        "title": "Stoßzeit",
+        "desc": "3 Tage über deinem üblichen Tempo liegen"
+      },
+      "double-shift": {
+        "title": "Doppelschicht",
+        "desc": "Am Samstag und am Sonntag aktiv sein"
+      },
+      "no-days-off": {
+        "title": "Kein Ruhetag",
+        "desc": "An jedem Tag dieser Woche aktiv sein"
+      },
+      "rolling-boil": {
+        "title": "Sprudelnd kochen",
+        "desc": "6 Tage in Folge aktiv sein"
+      },
+      "signature-dish": {
+        "title": "Signature-Gericht",
+        "desc": "Deinen besten Tag der letzten 4 Wochen übertreffen"
+      },
+      "dinner-rush": {
+        "title": "Abendansturm",
+        "desc": "5 Tage über deinem üblichen Tempo liegen"
+      },
+      "second-helping": {
+        "title": "Nachschlag",
+        "desc": "25 % mehr Tokens als letzte Woche verbrauchen"
+      }
+    }
+  },
+  "trophies": {
+    "title": "Trophäenschrank",
+    "manage": "Abzeichen anpinnen",
+    "empty": "Noch keine Abzeichen. Synchronisiere deine Nutzung, dann kommen die ersten.",
+    "upNext": "Als Nächstes",
+    "rarity": {
+      "common": "Gewöhnlich",
+      "uncommon": "Ungewöhnlich",
+      "rare": "Selten",
+      "epic": "Episch",
+      "legendary": "Legendär"
+    }
+  },
+  "ticker": {
+    "label": "Highlights der Rangliste",
+    "longestStreak": "längste Serie",
+    "days": "{count} T",
+    "biggestClimb": "größter Aufstieg",
+    "places": "+{count}",
+    "leadGap": "Vorsprung von Platz 1",
+    "newcomer": "neu in der Rangliste",
+    "menu": "Bestellungen der Woche",
+    "onTheBoard": "in der Rangliste"
+  },
+  "player": {
+    "label": "Deine Position",
+    "viewProfile": "dein Profil",
+    "chase": "<b>{gap}</b> hinter <user></user>. Zieh vorbei und hol dir Platz {rank}.",
+    "lead": "Du liegst <b>{gap}</b> vor <user></user>.",
+    "streakStart": "Keine Serie aktiv. Nutze heute ein unterstütztes Tool, um eine zu starten.",
+    "streakSafe": "Heute zählt schon. Deine {count}-Tage-Serie ist sicher.",
+    "streakFrozen": "{days, plural, one {Ein Freiticket hält deine Serie am Leben.} other {Freitickets halten deine Serie seit # Tagen am Leben.}} Synchronisiere heute, damit keine weiteren draufgehen.",
+    "streakPending": "Für heute ist noch nichts synchronisiert. Noch <time></time>, um deine {count}-Tage-Serie zu halten.",
+    "streakPendingCovered": "Für heute ist noch nichts synchronisiert. Noch <time></time>, und ein Freiticket fängt dich auf, falls du es verpasst."
   }
 }

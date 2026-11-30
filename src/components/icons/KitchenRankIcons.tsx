@@ -111,6 +111,8 @@ export function KitchenRankIcon({
   tier: number;
   className?: string;
 }) {
-  const Icon = RANK_ICONS[tier - 1] ?? DishwasherIcon;
+  // The starred ranks above Master Chef keep the crown.
+  const Icon =
+    RANK_ICONS[Math.min(tier, RANK_ICONS.length) - 1] ?? DishwasherIcon;
   return <Icon className={className} />;
 }

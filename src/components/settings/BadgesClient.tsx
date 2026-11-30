@@ -8,6 +8,7 @@ import type { XpProgress } from "@/lib/kitchen-rank";
 import { KitchenRankIcon } from "@/components/icons/KitchenRankIcons";
 import { updatePinnedBadges } from "@/actions/users";
 import { BadgeUnlockModal } from "@/components/profile/BadgeUnlockModal";
+import { BadgeMedal } from "@/components/game/BadgeMedal";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -109,11 +110,16 @@ export function BadgesClient({
         </div>
 
         {/* XP progress bar */}
-        <div className="relative h-2 rounded-full bg-background overflow-hidden">
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-accent transition-all duration-500"
-            style={{ width: `${xpProgress.percent}%` }}
-          />
+        <div
+          className="hud-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={xpProgress.percent}
+          aria-label={t("progress")}
+          style={{ "--value": xpProgress.percent } as React.CSSProperties}
+        >
+          <span />
         </div>
 
         <div className="flex items-center justify-between font-mono text-[10px] text-dim">
@@ -162,18 +168,20 @@ export function BadgesClient({
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {groupBadges.map((badge) => {
-                  const { definition, earned } = badge;
+                  const { definition, earned, percent } = badge;
                   const isPinned = pinned.has(definition.id);
 
                   return (
                     <div
                       key={definition.id}
-                      className={`relative rounded-lg border p-3 text-left transition-all ${
+                      className={`relative flex gap-3 rounded-lg border p-3 text-left transition-all ${
                         earned
                           ? "border-accent/30 bg-accent/5 shadow-[0_0_8px_rgba(249,166,21,0.08)]"
-                          : "border-border bg-surface opacity-40"
+                          : "border-border bg-surface"
                       }`}
                     >
+                      <BadgeMedal definition={definition} earned={earned} size={40} />
+                      <div className={`min-w-0 flex-1 ${earned ? "" : "opacity-60"}`}>
                       <p
                         className={`font-mono text-xs font-medium ${
                           earned ? "text-foreground" : "text-muted"
@@ -204,6 +212,28 @@ export function BadgesClient({
                           {isPinned ? `★ ${t("unpin")}` : `☆ ${t("pin")}`}
                         </button>
                       )}
+
+                      {/* How close a locked badge is. Rank badges have no
+                          percent: they follow the board both ways. */}
+                      {!earned && percent > 0 && (
+                        <div className="mt-2 flex items-center gap-2">
+                          <div
+                            className="hud-bar !h-1.5 flex-1"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={percent}
+                            aria-label={definition.label}
+                            style={{ "--value": percent } as React.CSSProperties}
+                          >
+                            <span />
+                          </div>
+                          <span className="font-mono text-[10px] tabular-nums text-accent">
+                            {percent}%
+                          </span>
+                        </div>
+                      )}
+                      </div>
                     </div>
                   );
                 })}

@@ -209,7 +209,7 @@ export function NotificationBell() {
       ? createPortal(
           <div
             ref={dropdownRef}
-            className="fixed z-[9999] w-72 rounded-lg border border-border bg-surface shadow-lg"
+            className="fixed z-[9999] w-72 panel shadow-lg"
             style={{ top: dropdownPos.top, right: dropdownPos.right }}
           >
             <div className="border-b border-border px-4 py-2.5">

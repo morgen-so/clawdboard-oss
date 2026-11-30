@@ -35,8 +35,8 @@ export default async function SignInPage({
 
   if (isDevAuthMode) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="relative z-10 w-full max-w-sm rounded-lg border border-border bg-surface p-8">
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="relative z-10 w-full max-w-sm panel p-8">
           <div className="text-center">
             <h1 className="font-display text-xl font-bold text-foreground">
               $ clawdboard
@@ -71,8 +71,8 @@ export default async function SignInPage({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="relative z-10 w-full max-w-sm rounded-lg border border-border bg-surface p-8">
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="relative z-10 w-full max-w-sm panel p-8">
         <div className="text-center">
           <h1 className="font-display text-xl font-bold text-foreground">
             $ clawdboard
