@@ -78,13 +78,7 @@ function Ticket({ quest }: { quest: QuestProgress }) {
   return (
     <li className="ticket flex flex-col gap-2.5 p-3.5 pt-4" data-done={quest.done}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="eyebrow min-w-0 truncate">
-          {t(`course.${quest.course}`)}
-          <span className="mx-1.5 text-border-bright">/</span>
-          <span className={quest.done ? "text-success" : "text-accent/80"}>
-            {t(`items.${quest.id}.title`)}
-          </span>
-        </p>
+        <p className="eyebrow">{t(`course.${quest.course}`)}</p>
         <span
           className={`shrink-0 font-mono text-[10px] font-semibold tabular-nums ${
             quest.done ? "text-success" : "text-accent"
@@ -94,9 +88,14 @@ function Ticket({ quest }: { quest: QuestProgress }) {
         </span>
       </div>
 
-      <p className="font-mono text-[13px] font-medium leading-snug text-foreground/90">
-        <QuestGoal quest={quest} />
-      </p>
+      <div>
+        <p className={`eyebrow ${quest.done ? "!text-success" : "!text-accent/80"}`}>
+          {t(`items.${quest.id}.title`)}
+        </p>
+        <p className="mt-1.5 font-mono text-[13px] font-medium leading-snug text-foreground/90">
+          <QuestGoal quest={quest} />
+        </p>
+      </div>
 
       <div className="mt-auto pt-1">
         <div
