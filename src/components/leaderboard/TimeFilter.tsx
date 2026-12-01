@@ -130,7 +130,7 @@ function TimeFilterInner({ current, from, to }: TimeFilterProps) {
     ? createPortal(
         <div
           ref={popoverRef}
-          className="fixed z-[9999] w-[calc(100vw-2rem)] sm:w-80 rounded-lg border border-border bg-surface shadow-lg p-4"
+          className="fixed z-[9999] w-[calc(100vw-2rem)] sm:w-80 panel shadow-lg p-4"
           style={{
             top: popoverPos.top,
             ...(popoverPos.fullWidth
@@ -169,7 +169,7 @@ function TimeFilterInner({ current, from, to }: TimeFilterProps) {
   return (
     <>
       <div className="overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0">
-        <div className="flex items-center rounded-lg border border-border bg-surface overflow-hidden w-max sm:w-auto">
+        <div className="flex items-center panel overflow-hidden w-max sm:w-auto">
           {PERIODS.map((p) => {
             const isActive = current === p.value;
             const isCustom = p.value === "custom";
@@ -231,7 +231,7 @@ function TimeFilterFallback({ current, from, to }: TimeFilterProps) {
 
   return (
     <div className="overflow-x-auto -mx-1 px-1 sm:mx-0 sm:px-0">
-      <div className="flex items-center rounded-lg border border-border bg-surface overflow-hidden w-max sm:w-auto">
+      <div className="flex items-center panel overflow-hidden w-max sm:w-auto">
         {PERIODS.map((p) => {
           const isActive = current === p.value;
           const label =

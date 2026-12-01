@@ -8,7 +8,7 @@ AI coding agent leaderboard — track and compare usage, costs, tokens, streaks,
 clawdboard/
 ├── src/                    ← Next.js web app
 │   ├── app/                  Pages, layouts, API routes, cron
-│   ├── components/           React components (auth, layout, leaderboard, profile, teams, ui)
+│   ├── components/           React components (auth, game, layout, leaderboard, profile, teams, ui)
 │   ├── lib/                  Shared utilities (db, auth, env, sync)
 │   └── actions/              Server actions
 ├── cli/                    ← CLI package (npm: clawdboard)
@@ -91,6 +91,24 @@ Passes apply to the current streak only and never reach back before `PASSES_LIVE
 - **Free-pass state is private to its owner.** The streak *number* is public, but how many passes someone has banked, and whether a pass is currently holding their streak open, is not. The queries fetch it for every row, so `redactStreakPasses()` zeroes it for everyone but the viewer before it reaches a client component. The profile page builds a redacted `StreakState` for non-owners and mounts `StreakPassCelebration` for the owner only. Redact server-side, never by hiding it in the component: a client component's props ship in the serialized page payload whether or not it renders anything. `GET /api/leaderboard` is unauthenticated and must never carry it, and `leaderboard_mv` feeds public stats so it holds the streak number only. The token-authenticated `POST /api/sync` response returns the caller's own.
 - **After deploying a change to the fold**, run the cron once so stored snapshots are rebuilt: `curl -H "Authorization: Bearer $CRON_SECRET" https://clawdboard.ai/api/cron/refresh`. Until it runs, users with no row read as a 0 streak.
 - `src/lib/streak.test.ts` covers the fold. Run with `npm test`.
+
+### Weekly orders, XP and kitchen ranks
+Every week (Monday to Sunday, UTC) there is a menu of three orders: a starter, a main and a chef's special, the same for everyone. Finishing one pays XP, and clearing all three pays a clean-plate bonus. XP is badge XP plus order XP, and the kitchen rank is read off the total; the starred ranks above Master Chef are only reachable through orders.
+
+Orders ask for things nothing else rewards. **No order counts active days**: that is what streaks are for, and an order a streak completes on its own is a second payout for the same behaviour. There are three kinds: *variety* (use more models or tools, or a model you haven't touched in four weeks), *rivalry* (out-spend whoever finished just above you last week) and *personal* (beat your own recent best).
+
+- **Nothing is stored for orders.** `src/lib/quests.ts` is a pure function of the date, the user's daily rows, and `QuestData` from `getUserQuestData()` in `src/lib/db/quests.ts`: the models and tools used each day (from the synced rows) and each week's final standing (from the weekly recap). `computeFullBadgeState()` in `src/lib/badges.ts` folds order XP into `totalXp`; pass it the quest data wherever XP is shown, or variety orders read as untouched.
+- **Rivalry targets come from the weekly recap, not the live board.** A recap records the user's rank, their total, the person one place above (`rivalUsername`, `rivalGap`) and the person three places above (`climbUsername`, `climbGap`). The order aims at what that person spent *last* week, so the target is fixed on Monday and progress only goes up: an order that is done cannot come undone because someone else synced. Never point an order at this week's live standings.
+- **Standings arrive a few hours into Monday** (`/api/cron/recaps` at 07:00 UTC, then a snapshot rebuild). Until then a rivalry order is "pending" for anyone who was active last week. If the recap never arrives, from Tuesday the order falls back to the user's own last week rather than staying out of reach. Someone who wasn't on last week's board only has to get on this one.
+- **Never edit a season that has started.** A past week's menu decides XP people already have, so changing the rotation, a target or the XP values rewrites history for everyone. To change what is on offer, append a season to `SEASONS` with a future start date. The same goes for `friendlyModelName()` and `toolFamily()`: they decide what counts as one model or one tool.
+- **Every order must be winnable and stay winnable.** Every branch of a rivalry target resolves to a number the user can reach, and nothing may be lost by missing a particular day. Keep a rivalry and a variety order on every menu, and never pair two orders where finishing one finishes the other.
+- **Order progress is public.** It is derived from usage and recap standings a profile already shows, and a rival is only named while they have a public profile. The player card on the leaderboard is the viewer's own and is the only place the streak line ("today isn't in yet", "a pass is holding it") appears, since that carries pass state.
+- **Celebrations are per browser.** `QuestToaster` remembers which of this week's orders it has announced in `localStorage`, like the badge and streak modals.
+- **Team orders don't exist yet**, on purpose: a week's result would depend on who was on the team that week, which nothing records, and someone without a team could never clear the menu.
+- For local dev, `QUESTS_LIVE_FROM=2026-09-07` on `npm run dev` moves the first season back so seeded history has weeks to count; `npm run seed` writes last week's recap for every demo user so rivalry orders have someone to aim at. `src/lib/quests.test.ts` covers the rules.
+
+### Design system
+The look is "Marigold Terminal": near-black, one brand colour (marigold, with ember as the hot end of its gradients), Syne for display and Fira Code for everything else. Tokens and the shared classes live in `src/app/globals.css`. Reach for these before writing one-off styles: `.panel` (standard card), `.panel-accent` (the card that is about the viewer), `.well` (recessed tile inside a card), `.btn-primary`, `.eyebrow` (small caps label), `.text-marigold` (gradient headline text), `.hud-bar` (segmented progress bar, width from `--value`), `.ticket` and `.stamp` (order tickets). Page roots don't set a background: the lit backdrop is on `body`.
 
 ### i18n
 Translation files live in `messages/` (EN, FR, DE, ES). Use `next-intl` APIs for all user-facing strings.

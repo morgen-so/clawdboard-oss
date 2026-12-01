@@ -1,6 +1,7 @@
+import Image from "next/image";
 import { signIn } from "@/lib/auth";
 import { CopyIconButton } from "./CopyIconButton";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { formatUsdCompact, formatTokensCompact } from "@/lib/format";
 
 interface HeroSectionProps {
@@ -12,59 +13,74 @@ interface HeroSectionProps {
 }
 
 export async function HeroSection({
+  vibeCoderCount,
   totalCost,
   totalTokens,
   topWeeklyCost,
   longestStreak,
 }: HeroSectionProps) {
   const t = await getTranslations("leaderboard");
+  const locale = await getLocale();
+
+  const stats = [
+    { value: formatUsdCompact(parseFloat(totalCost)), label: t("heroTotalSpent"), lit: true },
+    { value: formatTokensCompact(totalTokens), label: t("heroTokens"), lit: false },
+    { value: `${longestStreak}d`, label: t("heroLongestStreak"), lit: false },
+  ];
 
   return (
-    <div className="mb-6 rounded-lg border border-accent/20 bg-accent/[0.03] p-6 sm:p-8">
-      {/* Headline — data-driven, surfaces extremes */}
-      <h1 className="font-display text-xl font-bold text-foreground text-balance tracking-tight sm:text-2xl md:text-3xl lg:text-4xl mb-2">
-        {t("heroHeadline", { topCost: formatUsdCompact(topWeeklyCost) })}
-      </h1>
-      <p className="font-mono text-sm text-muted mb-5 max-w-2xl">
-        {t("heroDescription")}
-      </p>
+    <div className="panel-accent relative mb-6 overflow-hidden p-6 sm:p-8">
+      {/* The mascot, coming in hot from the right. Decorative. */}
+      <Image
+        src="/logo.png"
+        alt=""
+        width={409}
+        height={343}
+        priority
+        className="pointer-events-none absolute -right-6 -top-2 hidden w-56 select-none opacity-90 drop-shadow-[0_0_40px_rgba(249,166,21,0.35)] [image-rendering:pixelated] md:block lg:right-4 lg:w-64"
+      />
 
-      {/* Social proof stats — extremes, not averages */}
-      <div className="grid grid-cols-3 gap-3 mb-5">
-        <div className="rounded-lg bg-background/60 border border-border/50 p-3 text-center">
-          <p className="font-mono text-lg font-bold text-accent sm:text-xl">
-            {formatUsdCompact(parseFloat(totalCost))}
+      <div className="relative md:max-w-[70%]">
+        {vibeCoderCount > 0 && (
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-black/30 px-3 py-1 font-mono text-[11px] text-accent-bright">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+            </span>
+            {t("vibeCodersOnBoard", { count: vibeCoderCount.toLocaleString(locale) })}
           </p>
-          <p className="font-mono text-[10px] text-muted uppercase tracking-wider mt-0.5">
-            {t("heroTotalSpent")}
-          </p>
-        </div>
-        <div className="rounded-lg bg-background/60 border border-border/50 p-3 text-center">
-          <p className="font-mono text-lg font-bold text-foreground sm:text-xl">
-            {formatTokensCompact(totalTokens)}
-          </p>
-          <p className="font-mono text-[10px] text-muted uppercase tracking-wider mt-0.5">
-            {t("heroTokens")}
-          </p>
-        </div>
-        <div className="rounded-lg bg-background/60 border border-border/50 p-3 text-center">
-          <p className="font-mono text-lg font-bold text-foreground sm:text-xl">
-            {longestStreak}d
-          </p>
-          <p className="font-mono text-[10px] text-muted uppercase tracking-wider mt-0.5">
-            {t("heroLongestStreak")}
-          </p>
-        </div>
+        )}
+
+        {/* Headline — data-driven, surfaces extremes */}
+        <h1 className="mb-3 font-display text-2xl font-extrabold leading-[1.15] tracking-tight text-foreground text-balance sm:text-3xl md:text-[2.125rem]">
+          {t.rich("heroHeadline", {
+            topCost: formatUsdCompact(topWeeklyCost),
+            hl: (chunks) => <span className="text-marigold">{chunks}</span>,
+          })}
+        </h1>
+        <p className="mb-6 max-w-2xl font-mono text-sm leading-relaxed text-muted">
+          {t("heroDescription")}
+        </p>
       </div>
 
-      {/* Privacy one-liner */}
-      <p className="font-mono text-xs text-muted mb-5">
-        <span className="text-success mr-1.5">&#10003;</span>
-        {t("heroPrivacy")}
-      </p>
+      {/* Social proof stats — extremes, not averages */}
+      <dl className="relative mb-5 grid grid-cols-3 gap-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="well p-3 text-center">
+            <dd
+              className={`font-display text-lg font-extrabold tabular-nums sm:text-2xl ${
+                stat.lit ? "text-marigold" : "text-foreground"
+              }`}
+            >
+              {stat.value}
+            </dd>
+            <dt className="eyebrow mt-1">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
 
       {/* CTA section */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Primary: GitHub sign-in */}
         <form
           action={async () => {
@@ -74,7 +90,7 @@ export async function HeroSection({
         >
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2.5 rounded-md bg-accent px-5 py-2.5 font-mono text-sm font-semibold text-background transition-all hover:bg-accent-bright hover:shadow-[0_0_20px_rgba(249,166,21,0.2)]"
+            className="btn-primary inline-flex w-full items-center justify-center gap-2.5 rounded-md px-5 py-2.5 font-mono text-sm font-semibold sm:w-auto"
           >
             <svg
               viewBox="0 0 24 24"
@@ -90,11 +106,17 @@ export async function HeroSection({
         </form>
 
         {/* Secondary: CLI command */}
-        <div className="flex items-center gap-2 rounded border border-border bg-background px-3 py-2 text-xs">
-          <span className="text-dim/60 select-none">$</span>
-          <code className="font-mono text-foreground/70">npx clawdboard auth</code>
+        <div className="flex items-center gap-2 rounded-md border border-white/[0.08] bg-black/40 px-3 py-2.5 text-xs">
+          <span className="select-none text-accent/60">$</span>
+          <code className="font-mono text-foreground/80">npx clawdboard auth</code>
           <CopyIconButton text="npx clawdboard auth" />
         </div>
+
+        {/* Privacy one-liner */}
+        <p className="font-mono text-[11px] text-muted sm:ml-auto sm:max-w-[240px] sm:text-right">
+          <span className="mr-1.5 text-success">&#10003;</span>
+          {t("heroPrivacy")}
+        </p>
       </div>
     </div>
   );

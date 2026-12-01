@@ -5,6 +5,7 @@ import type { EarnedBadge } from "@/lib/badges";
 import type { KitchenRank, XpProgress } from "@/lib/kitchen-rank";
 import { KitchenRankIcon } from "@/components/icons/KitchenRankIcons";
 import { getKitchenRank } from "@/lib/kitchen-rank";
+import { BadgeMedal } from "@/components/game/BadgeMedal";
 
 // ─── Props ───────────────────────────────────────────────────────────────────
 
@@ -214,7 +215,7 @@ export function BadgeUnlockModal({
       />
 
       {/* Modal */}
-      <div className="relative z-[52] w-full max-w-sm rounded-lg border border-accent/30 bg-surface p-6 shadow-xl animate-[fadeInUp_0.3s_ease-out]">
+      <div className="panel-accent relative z-[52] w-full max-w-sm p-6 animate-pop-in">
         <h3 className="font-display text-lg font-bold text-foreground mb-4 text-center">
           {newBadges.length === 1 ? "Badge Unlocked!" : `${newBadges.length} Badges Unlocked!`}
         </h3>
@@ -224,9 +225,10 @@ export function BadgeUnlockModal({
           {newBadges.map((badge) => (
             <div
               key={badge.definition.id}
-              className="flex items-center justify-between rounded-md border border-accent/20 bg-accent/5 px-3 py-2"
+              className="well flex items-center gap-3 py-1.5 pl-2 pr-3"
             >
-              <span className="font-mono text-xs text-foreground">
+              <BadgeMedal definition={badge.definition} earned size={36} />
+              <span className="mr-auto font-mono text-xs text-foreground">
                 {badge.definition.label}
               </span>
               <span className="font-mono text-xs text-accent font-bold">
@@ -246,11 +248,11 @@ export function BadgeUnlockModal({
               {animatedXp} XP
             </span>
           </div>
-          <div className="relative h-2 rounded-full bg-background overflow-hidden">
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-accent transition-all duration-1000 ease-out"
-              style={{ width: `${displayPercent}%` }}
-            />
+          <div
+            className="hud-bar"
+            style={{ "--value": displayPercent } as React.CSSProperties}
+          >
+            <span />
           </div>
         </div>
 

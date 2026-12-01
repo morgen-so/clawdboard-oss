@@ -69,7 +69,7 @@ export default async function TeamLeaderboardPage({
     : undefined;
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* Header */}
       <Header
         subtitle="ai coding leaderboard"
@@ -108,7 +108,7 @@ export default async function TeamLeaderboardPage({
         )}
 
         {/* Team leaderboard table */}
-        <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+        <div className="overflow-x-auto panel">
           <table className="w-full font-mono text-sm">
             <thead>
               <tr className="border-b border-border text-left text-[11px] font-medium uppercase tracking-widest text-muted">
@@ -212,7 +212,7 @@ export default async function TeamLeaderboardPage({
             there are more slots than teams. Keeps the page from feeling
             like a desert when only a handful of teams are public. */}
         {rows.length > 0 && rows.length < 8 && !session?.user && (
-          <div className="mt-6 rounded-lg border border-border bg-surface px-5 py-6 sm:px-6">
+          <div className="mt-6 panel px-5 py-6 sm:px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-display text-base font-bold text-foreground">

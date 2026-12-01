@@ -42,7 +42,7 @@ export default async function JoinTeamPage({
   if (!team) {
     return (
       <JoinLayout>
-        <div className="rounded-lg border border-border bg-surface p-8 text-center">
+        <div className="panel p-8 text-center">
           <h1 className="mb-2 font-display text-xl font-bold text-foreground">
             Team not found
           </h1>
@@ -64,7 +64,7 @@ export default async function JoinTeamPage({
   if (!token || token !== team.inviteToken) {
     return (
       <JoinLayout>
-        <div className="rounded-lg border border-border bg-surface p-8 text-center">
+        <div className="panel p-8 text-center">
           <h1 className="mb-2 font-display text-xl font-bold text-foreground">
             Invalid invite link
           </h1>
@@ -145,7 +145,7 @@ export default async function JoinTeamPage({
 
 function JoinLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* Header */}
       <header className="relative z-10 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">

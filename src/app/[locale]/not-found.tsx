@@ -11,7 +11,7 @@ export default function NotFound() {
   const t = useTranslations("errors");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center px-4">
       <div className="flex flex-col items-center gap-4 text-center">
         <span className="text-4xl opacity-40">&gt;_</span>
         <p className="font-mono text-7xl font-bold text-foreground/10">404</p>

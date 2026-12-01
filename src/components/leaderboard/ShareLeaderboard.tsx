@@ -66,7 +66,7 @@ export function ShareLeaderboard({ topCost, leaderboardUrl }: ShareLeaderboardPr
             onClick={() => setOpen(false)}
           />
           {/* Dropdown */}
-          <div className="absolute right-0 top-full mt-1 z-50 w-40 rounded-lg border border-border bg-surface shadow-lg py-1">
+          <div className="absolute right-0 top-full mt-1 z-50 w-40 panel shadow-lg py-1">
             <button
               onClick={handleTwitter}
               className="flex w-full items-center gap-2 px-3 py-2 text-xs font-mono text-muted hover:text-foreground hover:bg-surface-hover transition-colors"

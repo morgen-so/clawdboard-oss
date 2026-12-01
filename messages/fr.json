@@ -41,6 +41,10 @@
     "es": "Español"
   },
   "nav": {
+    "primary": "Navigation principale",
+    "leaderboard": "classement",
+    "teams": "teams",
+    "stats": "stats",
     "myTeam": "mon équipe",
     "settings": "paramètres",
     "signOut": "se déconnecter",
@@ -144,8 +148,6 @@
     "badge": "Badge",
     "top": "Top {percent}%",
     "on": "dans",
-    "noBadgesPinned": "Aucun badge épinglé.",
-    "pinBadgesInSettings": "Épingler des badges dans les paramètres",
     "passes": "Jokers",
     "passesBanked": "{count, plural, =0 {aucun en réserve} one {# en réserve} other {# en réserve}}",
     "passesEarnedTotal": "{count, plural, one {# gagné} other {# gagnés}}",
@@ -214,7 +216,8 @@
       "daily-tokens": "Tokens quotidiens",
       "monthly-spend": "Dépenses mensuelles",
       "monthly-days": "Activité mensuelle",
-      "perfect-month": "Mois parfait"
+      "perfect-month": "Mois parfait",
+      "orders": "Commandes de la semaine"
     }
   },
   "timeAgo": {
@@ -230,7 +233,7 @@
     "teams": "Teams",
     "vibeCodersOnBoard": "{count} vibe coders au classement",
     "orSignUpWithGithub": "ou inscrivez-vous avec GitHub",
-    "heroHeadline": "Le #1 vibe coder a dépensé {topCost} cette semaine. Où vous situez-vous ?",
+    "heroHeadline": "Le #1 vibe coder a dépensé <hl>{topCost}</hl> cette semaine. Où vous situez-vous ?",
     "heroDescription": "Suivez votre utilisation de Claude Code, OpenCode, Codex CLI, Gemini CLI, GitHub Copilot CLI, Antigravity, Pi, Hermes et DeepSeek Harness. Comparez les coûts, les séries et les modèles avec des développeurs du monde entier. Gratuit et open-source.",
     "heroTotalSpent": "total dépensé en vibecoding",
     "heroTokens": "tokens consommés",
@@ -475,7 +478,9 @@
     "q16": "Comment installer le plugin ?",
     "a16": "Installez-le depuis GitHub en exécutant \"claude plugin add --from https://github.com/jim540/clawdboard-plugin\" dans votre terminal. Vous aurez d'abord besoin d'un compte clawdboard gratuit -- connectez-vous sur clawdboard.ai avec GitHub, puis exécutez \"npx clawdboard auth\" pour lier votre machine.",
     "q17": "Que sont les jokers de série ?",
-    "a17": "Tous les 75 jours de série ininterrompue, vous gagnez un joker. Un joker couvre exactement un jour manqué : votre série survit, et le jour couvert apparaît en bleu sur votre grille d'activité. Les jokers non utilisés s'accumulent, donc trois jokers en réserve couvrent trois jours manqués, groupés ou espacés. Le jour couvert par un joker n'augmente pas votre compteur -- le nombre reste un décompte des jours où vous étiez vraiment là. Les jokers se comptent à partir de votre série en cours et ne couvrent que les jours manqués depuis le lancement : une série déjà interrompue le reste. Vos jokers sont privés : vous seul voyez ce que vous avez en réserve ou si un joker maintient votre série. Les autres ne voient que le nombre de jours."
+    "a17": "Tous les 75 jours de série ininterrompue, vous gagnez un joker. Un joker couvre exactement un jour manqué : votre série survit, et le jour couvert apparaît en bleu sur votre grille d'activité. Les jokers non utilisés s'accumulent, donc trois jokers en réserve couvrent trois jours manqués, groupés ou espacés. Le jour couvert par un joker n'augmente pas votre compteur -- le nombre reste un décompte des jours où vous étiez vraiment là. Les jokers se comptent à partir de votre série en cours et ne couvrent que les jours manqués depuis le lancement : une série déjà interrompue le reste. Vos jokers sont privés : vous seul voyez ce que vous avez en réserve ou si un joker maintient votre série. Les autres ne voient que le nombre de jours.",
+    "q18": "Que sont les commandes de la semaine ?",
+    "a18": "Chaque lundi à 00:00 UTC, la cuisine affiche un menu de trois commandes, le même pour tout le monde : une entrée, un plat et une suggestion du chef. Aucune ne compte les jours actifs ; les séries sont là pour ça. Les commandes « variété » vous demandent d'utiliser plus de modèles ou d'outils que d'habitude, ou un modèle que vous n'avez pas touché depuis un mois. Les commandes « rivalité » visent la personne classée juste devant vous la semaine dernière : dépensez plus qu'elle, ou faites une journée plus grosse que sa moyenne. Cet objectif vient du classement final de la semaine précédente : il est fixé pour toute la semaine et ne bouge pas pendant que vous le poursuivez. Terminer une commande rapporte de l'XP (2, 4 et 6), et finir les trois ajoute un bonus « assiette vide » de 3 XP. L'XP des commandes s'ajoute à celle des badges et compte pour votre rang en cuisine, y compris les trois rangs étoilés au-dessus de Master Chef."
   },
   "contribute": {
     "heading": "Contribuer",
@@ -816,5 +821,113 @@
       "default": "Voici comment vous vous êtes classé.",
       "tapToContinue": "touchez pour continuer"
     }
+  },
+  "quests": {
+    "title": "Les commandes de la semaine",
+    "explainer": "Trois commandes par semaine, le même menu pour tout le monde. Terminez-en une pour gagner de l'XP, les trois pour un bonus. Les commandes « variété » comptent les modèles et les outils que vous avez utilisés. Les commandes « rivalité » visent ce que la personne classée juste devant vous a dépensé la semaine dernière : l'objectif est fixé le lundi et ne bouge plus. Nouveau menu chaque lundi à 00:00 UTC ; le classement final de la semaine précédente arrive quelques heures plus tard.",
+    "seasonWeek": "Saison {season} · Semaine {week}",
+    "resetsIn": "nouveau menu dans {time}",
+    "durationDays": "{days} j {hours} h",
+    "durationHours": "{hours} h {minutes} min",
+    "durationMinutes": "{minutes} min",
+    "course": {
+      "starter": "Entrée",
+      "main": "Plat",
+      "special": "Suggestion du chef"
+    },
+    "xpReward": "+{xp} XP",
+    "progressModels": "{value}/{target} modèles",
+    "progressNewModels": "{value}/{target} inédit",
+    "progressTools": "{value}/{target} outils",
+    "progressAmount": "{value} / {target}",
+    "progressUnranked": "toute utilisation compte",
+    "progressPending": "attendu lundi matin (UTC)",
+    "goalUnranked": "Vous n'étiez pas au classement la semaine dernière. La moindre utilisation vous y fait entrer cette semaine",
+    "goalPending": "Le classement final de la semaine dernière est encore en cours de calcul",
+    "rivalAnon": "la personne devant vous",
+    "done": "Envoyé",
+    "served": "{done}/{total} servies",
+    "xpOfXp": "{earned}/{total} XP",
+    "cleanPlateDone": "Assiette vide ! Les trois sont servies, bonus de +{xp} XP",
+    "cleanPlateHint": "Terminez les trois pour une assiette vide : bonus de +{xp} XP",
+    "cleanPlateHintOther": "Les trois dans la même semaine, c'est une assiette vide : bonus de +{xp} XP",
+    "totalServed": "{count, plural, one {# commande servie} other {# commandes servies}}",
+    "totalCleared": "{count, plural, one {# assiette vide} other {# assiettes vides}}",
+    "clearStreak": "{count} semaines complètes d'affilée",
+    "toastEyebrow": "Ça part !",
+    "toastCleanPlateEyebrow": "Assiette vide !",
+    "toastCleanPlate": "Les trois commandes sont servies",
+    "items": {
+      "tasting-flight": {
+        "title": "Dégustation",
+        "goal": "Utilisez 3 modèles différents cette semaine"
+      },
+      "first-bite": {
+        "title": "Première bouchée",
+        "goal": "Faites une journée plus grosse que la journée moyenne de <rival></rival> la semaine dernière",
+        "goalSelf": "Faites une journée plus grosse que votre propre journée moyenne de la semaine dernière"
+      },
+      "next-in-line": {
+        "title": "Au suivant",
+        "goal": "Dépensez plus que <rival></rival> la semaine dernière. Classé n° {rank}, juste devant vous",
+        "goalSelf": "Dépensez plus que lors de votre propre semaine dernière"
+      },
+      "guest-kitchen": {
+        "title": "Cuisine invitée",
+        "goal": "Utilisez 2 outils de code différents cette semaine"
+      },
+      "off-menu": {
+        "title": "Hors carte",
+        "goal": "Utilisez un modèle que vous n'avez pas touché depuis 4 semaines"
+      },
+      "signature-dish": {
+        "title": "Plat signature",
+        "goal": "Faites votre plus grosse journée des 4 dernières semaines"
+      },
+      "three-up": {
+        "title": "Trois crans plus haut",
+        "goal": "Dépensez plus que <rival></rival> la semaine dernière. Classé n° {rank}",
+        "goalSelf": "Dépensez plus que lors de votre propre semaine dernière"
+      },
+      "full-tasting": {
+        "title": "Menu dégustation complet",
+        "goal": "Utilisez 5 modèles différents cette semaine"
+      }
+    }
+  },
+  "trophies": {
+    "title": "Vitrine à trophées",
+    "manage": "Épingler des badges",
+    "empty": "Pas encore de badge. Synchronisez votre utilisation et ils arriveront.",
+    "upNext": "À portée de main",
+    "rarity": {
+      "common": "Commun",
+      "uncommon": "Peu commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "legendary": "Légendaire"
+    }
+  },
+  "ticker": {
+    "label": "Temps forts du classement",
+    "longestStreak": "plus longue série",
+    "days": "{count} j",
+    "biggestClimb": "plus forte hausse",
+    "places": "+{count}",
+    "leadGap": "avance du n° 1",
+    "newcomer": "nouveau au classement",
+    "menu": "commandes de la semaine",
+    "onTheBoard": "au classement"
+  },
+  "player": {
+    "label": "Votre position",
+    "viewProfile": "votre profil",
+    "chase": "<b>{gap}</b> de retard sur <user></user>. Passez devant pour prendre la place n° {rank}.",
+    "lead": "Vous devancez <user></user> de <b>{gap}</b>.",
+    "streakStart": "Aucune série en cours. Utilisez un outil pris en charge aujourd'hui pour en lancer une.",
+    "streakSafe": "Aujourd'hui est compté. Votre série de {count} jours est à l'abri.",
+    "streakFrozen": "{days, plural, one {Un joker maintient votre série.} other {Des jokers maintiennent votre série depuis # jours.}} Synchronisez aujourd'hui pour arrêter d'en dépenser.",
+    "streakPending": "Rien de synchronisé pour aujourd'hui. Il reste <time></time> pour garder votre série de {count} jours.",
+    "streakPendingCovered": "Rien de synchronisé pour aujourd'hui. Il reste <time></time>, et un joker vous couvre en cas d'oubli."
   }
 }

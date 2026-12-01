@@ -163,7 +163,7 @@ export default async function StatsPage() {
   const lastUpdated = formatDateTimeLong(new Date());
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd data={breadcrumbLd([{ name: "Usage Statistics" }])} />
       <JsonLd data={datasetLd} />
       <JsonLd data={faqPageLd(faqs)} />
@@ -402,7 +402,7 @@ export default async function StatsPage() {
 
         {/* ── Analysis: How much does AI coding cost? ────────────────── */}
         <section
-          className="mb-14 rounded-lg border border-accent/20 bg-accent/[0.03] p-6 sm:p-8"
+          className="mb-14 panel-accent p-6 sm:p-8"
           aria-labelledby="cost-heading"
         >
           <h2
@@ -487,7 +487,7 @@ export default async function StatsPage() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="panel p-4">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">
                 {t("methodologyCostEstimation")}
               </p>
@@ -495,7 +495,7 @@ export default async function StatsPage() {
                 {t("methodologyCostEstimationText")}
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="panel p-4">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">
                 {t("methodologyPrivacy")}
               </p>
@@ -509,7 +509,7 @@ export default async function StatsPage() {
                 })}
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="panel p-4">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted mb-2">
                 {t("methodologyLimitations")}
               </p>

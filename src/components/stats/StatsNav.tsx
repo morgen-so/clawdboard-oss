@@ -17,7 +17,7 @@ export function StatsNav() {
   }
 
   return (
-    <nav className="mb-8 flex items-center gap-1 rounded-lg border border-border bg-surface p-1">
+    <nav className="mb-8 flex items-center gap-1 panel p-1">
       {LINKS.map((link) => {
         const active = isActive(link.href);
         return (

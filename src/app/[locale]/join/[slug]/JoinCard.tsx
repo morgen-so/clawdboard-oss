@@ -62,7 +62,7 @@ export function JoinCard({
   };
 
   return (
-    <div className="w-full rounded-lg border border-border bg-surface p-8 text-center">
+    <div className="w-full panel p-8 text-center">
       {/* Team name */}
       <h1 className="font-display text-xl font-bold text-foreground">
         {team.name}

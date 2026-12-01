@@ -17,6 +17,8 @@ import { InfoTooltip } from "@/components/ui/InfoTooltip";
 
 interface LeaderboardTableProps {
   rows: LeaderboardRow[];
+  /** Leading rows shown elsewhere (the podium) and left out of the table. */
+  skipTop?: number;
   sort: string;
   order: string;
   currentUserId?: string;
@@ -28,6 +30,7 @@ interface LeaderboardTableProps {
 
 export function LeaderboardTable({
   rows: initialRows,
+  skipTop = 0,
   sort,
   order,
   currentUserId,
@@ -42,6 +45,7 @@ export function LeaderboardTable({
 
   const resolvedTotal = totalCount ?? rows.length;
   const hasMore = rows.length < resolvedTotal;
+  const tableRows = skipTop > 0 ? rows.slice(skipTop) : rows;
 
   function handleLoadMore() {
     startTransition(async () => {
@@ -52,10 +56,12 @@ export function LeaderboardTable({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+      {/* With three users the podium is the whole board: no empty table. */}
+      {(tableRows.length > 0 || rows.length === 0) && (
+      <div className="panel overflow-x-auto">
         <table className="w-full font-mono text-sm">
           <thead>
-            <tr className="border-b border-border text-left text-[11px] font-medium uppercase tracking-widest text-muted">
+            <tr className="border-b border-border bg-black/20 text-left text-[10px] font-semibold uppercase tracking-[0.16em] text-dim">
               <th className="px-3 py-3 w-10 sm:px-4 sm:w-12">#</th>
               <th className="hidden sm:table-cell px-2 py-3 w-10"></th>
               <th className="px-3 py-3 sm:px-4">{t("user")}</th>
@@ -96,7 +102,7 @@ export function LeaderboardTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50">
+          <tbody className="divide-y divide-white/[0.04]">
             {rows.length === 0 ? (
               <tr>
                 <td
@@ -115,7 +121,7 @@ export function LeaderboardTable({
                 </td>
               </tr>
             ) : (
-              rows.map((row, index) => (
+              tableRows.map((row, index) => (
                 <LeaderboardRowItem
                   key={row.userId}
                   row={row}
@@ -130,6 +136,7 @@ export function LeaderboardTable({
           </tbody>
         </table>
       </div>
+      )}
 
       {/* Load more + counter */}
       {hasMore && (
@@ -175,7 +182,7 @@ function LeaderboardRowItem({
 
   return (
     <tr
-      className={`group row-stagger transition-colors hover:bg-surface-hover ${isCurrentUser ? "bg-accent/5" : ""} ${row.rank === 1 ? "bg-amber-400/[0.04]" : ""}`}
+      className={`group row-stagger transition-colors hover:bg-white/[0.03] ${isCurrentUser ? "bg-accent/[0.06] shadow-[inset_2px_0_0_var(--accent)]" : ""} ${row.rank === 1 ? "bg-amber-400/[0.04]" : ""}`}
       style={{ "--row-index": index } as React.CSSProperties}
     >
       {/* Rank */}
@@ -215,7 +222,7 @@ function LeaderboardRowItem({
                   </div>
                 )}
               </StreakAura>
-              <span className={`truncate max-w-[120px] sm:max-w-none font-medium transition-colors hover:text-blue-600 group-hover:text-accent ${isTop3 ? "text-foreground" : "text-foreground/80"}`}>
+              <span className={`truncate max-w-[120px] sm:max-w-none font-medium transition-colors group-hover:text-accent ${isTop3 ? "text-foreground" : "text-foreground/80"}`}>
                 {row.githubUsername}
               </span>
               {isCurrentUser && (

@@ -23,7 +23,7 @@ export function StatsFaq({
         {faqs.map((faq, i) => (
           <details
             key={i}
-            className="group rounded-lg border border-border bg-surface overflow-hidden"
+            className="group panel overflow-hidden"
           >
             <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 font-display text-sm font-semibold text-foreground select-none hover:bg-surface-hover transition-colors [&::-webkit-details-marker]:hidden list-none">
               <span className="text-accent font-mono text-xs shrink-0">

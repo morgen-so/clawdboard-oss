@@ -1,11 +1,14 @@
 // ─── Badge System ────────────────────────────────────────────────────────────
-// 37 badges across 3 categories: all-time, daily (best single day), monthly
+// 43 badges across 3 categories: all-time, daily (best single day), monthly
 // (best calendar month). Badges are earned once, permanently. Earned badge IDs
 // are persisted on the user record so badges can never be lost once earned.
+//
+// XP comes from two places: earned badges, and weekly orders (src/lib/quests.ts).
 
 import type { DailyDataRow } from "./db/profile";
 import { getKitchenRank, getXpProgress, type XpProgress } from "./kitchen-rank";
 import { computeCurrentStreak } from "./streak";
+import { computeQuestLog, type QuestData, type QuestLog } from "./quests";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -20,7 +23,11 @@ export type BadgeGroup =
   | "daily-tokens"
   | "monthly-spend"
   | "monthly-days"
-  | "perfect-month";
+  | "perfect-month"
+  | "orders";
+
+/** How hard a badge is to get, read off its XP. Drives the medal's colours. */
+export type BadgeRarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
 
 export type BadgeDefinition = {
   id: string;
@@ -36,7 +43,17 @@ export type BadgeDefinition = {
 export type EarnedBadge = {
   definition: BadgeDefinition;
   earned: boolean;
+  /** 0 to 100: how far along the user is. 100 once earned. */
+  percent: number;
 };
+
+export function badgeRarity(definition: BadgeDefinition): BadgeRarity {
+  if (definition.xp >= 35) return "legendary";
+  if (definition.xp >= 22) return "epic";
+  if (definition.xp >= 12) return "rare";
+  if (definition.xp >= 8) return "uncommon";
+  return "common";
+}
 
 export const MAX_PINNED_BADGES = 5;
 
@@ -71,6 +88,16 @@ export const BADGES: BadgeDefinition[] = [
   { id: "days-30", category: "all-time", group: "days-active", label: "30 Days Active", description: "Used AI coding tools on 30 distinct days", threshold: 30, xp: 10, celebrationTier: false },
   { id: "days-100", category: "all-time", group: "days-active", label: "100 Days Active", description: "Used AI coding tools on 100 distinct days", threshold: 100, xp: 18, celebrationTier: true },
   { id: "days-365", category: "all-time", group: "days-active", label: "365 Days Active", description: "Used AI coding tools on 365 distinct days", threshold: 365, xp: 30, celebrationTier: true },
+
+  // ── All Time: Weekly Orders ──
+  // Thresholds below 100 count completed orders; the clean-plate ones count
+  // weeks with all three orders done (see ordersMetric()).
+  { id: "orders-1", category: "all-time", group: "orders", label: "First Order", description: "Completed a weekly order", threshold: 1, xp: 5, celebrationTier: false },
+  { id: "orders-10", category: "all-time", group: "orders", label: "Ten Tickets", description: "Completed 10 weekly orders", threshold: 10, xp: 8, celebrationTier: false },
+  { id: "orders-50", category: "all-time", group: "orders", label: "Fifty Covers", description: "Completed 50 weekly orders", threshold: 50, xp: 18, celebrationTier: true },
+  { id: "clean-plate-1", category: "all-time", group: "orders", label: "Clean Plate", description: "Finished all three orders in one week", threshold: 1, xp: 8, celebrationTier: false },
+  { id: "clean-plate-4", category: "all-time", group: "orders", label: "House Regular", description: "Cleared the weekly menu 4 times", threshold: 4, xp: 15, celebrationTier: true },
+  { id: "clean-plate-12", category: "all-time", group: "orders", label: "Chef's Table", description: "Cleared the weekly menu 12 times", threshold: 12, xp: 25, celebrationTier: true },
 
   // ── Daily: Spend ──
   { id: "daily-spend-25", category: "daily", group: "daily-spend", label: "$25 Day", description: "Spent $25 in a single day", threshold: 25, xp: 5, celebrationTier: false },
@@ -112,7 +139,16 @@ type BadgeInputs = {
   bestDayTokens: number;
   bestMonthCost: number;
   bestMonthActiveDays: number;
+  questsCompleted: number;
+  weeksCleared: number;
 };
+
+/** What an "orders" badge counts: cleared weeks, or completed orders. */
+function ordersMetric(definition: BadgeDefinition, params: BadgeInputs): number {
+  return definition.id.startsWith("clean-plate")
+    ? params.weeksCleared
+    : params.questsCompleted;
+}
 
 /**
  * Derive daily/monthly aggregates from raw daily data rows.
@@ -179,15 +215,17 @@ function computeBadgeInputs(allDailyData: DailyDataRow[]): {
  */
 function computeBadges(params: BadgeInputs): EarnedBadge[] {
   return BADGES.map((definition) => {
-    let earned = false;
+    // Every group but rank is "reach this number"; `value` is where they are.
+    let value = 0;
+    let earned: boolean | null = null;
 
     switch (definition.group) {
       case "spend":
-        earned = params.totalCost >= definition.threshold;
+        value = params.totalCost;
         break;
 
       case "streak":
-        earned = params.streak >= definition.threshold;
+        value = params.streak;
         break;
 
       case "rank":
@@ -201,31 +239,45 @@ function computeBadges(params: BadgeInputs): EarnedBadge[] {
         break;
 
       case "days-active":
-        earned = params.totalDaysActive >= definition.threshold;
+        value = params.totalDaysActive;
         break;
 
       case "daily-spend":
-        earned = params.bestDayCost >= definition.threshold;
+        value = params.bestDayCost;
         break;
 
       case "daily-tokens":
-        earned = params.bestDayTokens >= definition.threshold;
+        value = params.bestDayTokens;
         break;
 
       case "monthly-spend":
-        earned = params.bestMonthCost >= definition.threshold;
+        value = params.bestMonthCost;
         break;
 
       case "monthly-days":
-        earned = params.bestMonthActiveDays >= definition.threshold;
+      case "perfect-month":
+        value = params.bestMonthActiveDays;
         break;
 
-      case "perfect-month":
-        earned = params.bestMonthActiveDays >= definition.threshold;
+      case "orders":
+        value = ordersMetric(definition, params);
         break;
     }
 
-    return { definition, earned };
+    if (earned === null) earned = value >= definition.threshold;
+
+    // Rank badges move both ways with the board, so they have no meaningful
+    // "percent there": they read as 0 until earned.
+    const percent = earned
+      ? 100
+      : definition.group === "rank"
+        ? 0
+        : Math.max(
+            0,
+            Math.min(99, Math.floor((value / definition.threshold) * 100))
+          );
+
+    return { definition, earned, percent };
   });
 }
 
@@ -242,7 +294,12 @@ function computeTotalXp(badges: EarnedBadge[]): number {
 
 export type BadgeState = {
   badges: EarnedBadge[];
+  /** Badge XP plus order XP: what the kitchen rank is read from. */
   totalXp: number;
+  /** XP from earned badges alone. */
+  badgeXp: number;
+  /** This week's orders and the running order totals. */
+  questLog: QuestLog;
   kitchenRank: ReturnType<typeof getKitchenRank>;
   xpProgress: XpProgress;
   /** All earned badge IDs (previously earned + newly earned), ready for persistence. */
@@ -260,20 +317,28 @@ export type BadgeState = {
  * Accepts optional previouslyEarnedBadgeIds so badges persist forever once
  * earned. Streak badges use current (active) streak only — historical streaks
  * don't count. Returns newlyEarnedIds for the caller to persist.
+ *
+ * `questData` is what weekly orders read beyond the daily rows (see
+ * getUserQuestData). Without it, variety orders read as untouched and rivalry
+ * orders as unranked, so pass it wherever XP is shown.
  */
 export function computeFullBadgeState(
   allDailyData: DailyDataRow[],
   rankInfo: { rank: number; totalUsers: number; percentile: number },
   previouslyEarnedBadgeIds: string[] = [],
+  questData?: QuestData,
 ): BadgeState {
   const { totalCost, ...restInputs } = computeBadgeInputs(allDailyData);
   const currentStreak = computeCurrentStreak(allDailyData);
+  const questLog = computeQuestLog(allDailyData, questData);
   const badges = computeBadges({
     streak: currentStreak,
     totalCost,
     rank: rankInfo.rank,
     totalUsers: rankInfo.totalUsers,
     percentile: rankInfo.percentile,
+    questsCompleted: questLog.questsCompleted,
+    weeksCleared: questLog.weeksCleared,
     ...restInputs,
   });
 
@@ -281,11 +346,12 @@ export function computeFullBadgeState(
   const previouslyEarnedSet = new Set(previouslyEarnedBadgeIds);
   const mergedBadges = badges.map((badge) =>
     !badge.earned && previouslyEarnedSet.has(badge.definition.id)
-      ? { ...badge, earned: true }
+      ? { ...badge, earned: true, percent: 100 }
       : badge
   );
 
-  const totalXp = computeTotalXp(mergedBadges);
+  const badgeXp = computeTotalXp(mergedBadges);
+  const totalXp = badgeXp + questLog.totalXp;
 
   // Compute all earned IDs and which are newly earned (for persistence)
   const allEarnedIds = mergedBadges
@@ -298,6 +364,8 @@ export function computeFullBadgeState(
   return {
     badges: mergedBadges,
     totalXp,
+    badgeXp,
+    questLog,
     kitchenRank: getKitchenRank(totalXp),
     xpProgress: getXpProgress(totalXp),
     allEarnedIds,

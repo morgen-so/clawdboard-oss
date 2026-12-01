@@ -41,6 +41,10 @@
     "es": "Español"
   },
   "nav": {
+    "primary": "Navegación principal",
+    "leaderboard": "clasificación",
+    "teams": "teams",
+    "stats": "estadísticas",
     "myTeam": "mi equipo",
     "settings": "ajustes",
     "signOut": "cerrar sesión",
@@ -91,7 +95,7 @@
     "teams": "Teams",
     "vibeCodersOnBoard": "{count} vibe coders en la tabla",
     "orSignUpWithGithub": "o regístrate con GitHub",
-    "heroHeadline": "El #1 vibe coder gastó {topCost} esta semana. ¿Dónde te ubicas?",
+    "heroHeadline": "El #1 vibe coder gastó <hl>{topCost}</hl> esta semana. ¿Dónde te ubicas?",
     "heroDescription": "Rastrea tu uso de Claude Code, OpenCode, Codex CLI, Gemini CLI, GitHub Copilot CLI, Antigravity, Pi, Hermes y DeepSeek Harness. Compara costos, rachas y modelos con desarrolladores de todo el mundo. Gratis y de código abierto.",
     "heroTotalSpent": "total gastado en vibecoding",
     "heroTokens": "tokens consumidos",
@@ -236,8 +240,6 @@
     "badge": "Badge",
     "top": "Top {percent}%",
     "on": "en",
-    "noBadgesPinned": "Sin insignias fijadas.",
-    "pinBadgesInSettings": "Fijar insignias en ajustes",
     "passes": "Pases libres",
     "passesBanked": "{count, plural, =0 {ninguno guardado} one {# guardado} other {# guardados}}",
     "passesEarnedTotal": "{count, plural, one {# ganado} other {# ganados}}",
@@ -306,7 +308,8 @@
       "daily-tokens": "Tokens diarios",
       "monthly-spend": "Gasto mensual",
       "monthly-days": "Actividad mensual",
-      "perfect-month": "Mes perfecto"
+      "perfect-month": "Mes perfecto",
+      "orders": "Comandas de la semana"
     }
   },
   "timeAgo": {
@@ -475,7 +478,9 @@
     "q16": "Cómo instalo el plugin?",
     "a16": "Instálalo desde GitHub ejecutando \"claude plugin add --from https://github.com/jim540/clawdboard-plugin\" en tu terminal. Primero necesitarás una cuenta gratuita de clawdboard -- inicia sesión en clawdboard.ai con GitHub y luego ejecuta \"npx clawdboard auth\" para vincular tu máquina.",
     "q17": "¿Qué son los pases libres de racha?",
-    "a17": "Cada 75 días de racha ininterrumpida ganas un pase libre. Un pase cubre exactamente un día perdido: tu racha sobrevive y el día cubierto aparece en azul en tu cuadrícula de actividad. Los pases sin usar se acumulan, así que tres pases guardados cubren tres días perdidos, juntos o separados. El día que cubre un pase no suma a tu racha -- el número sigue siendo un recuento de los días en que realmente apareciste. Los pases se cuentan desde tu racha actual y solo cubren días perdidos desde el lanzamiento: una racha que ya se había roto sigue rota. Tus pases son privados: solo tú ves lo que tienes guardado o si un pase está sosteniendo tu racha. Los demás solo ven el número."
+    "a17": "Cada 75 días de racha ininterrumpida ganas un pase libre. Un pase cubre exactamente un día perdido: tu racha sobrevive y el día cubierto aparece en azul en tu cuadrícula de actividad. Los pases sin usar se acumulan, así que tres pases guardados cubren tres días perdidos, juntos o separados. El día que cubre un pase no suma a tu racha -- el número sigue siendo un recuento de los días en que realmente apareciste. Los pases se cuentan desde tu racha actual y solo cubren días perdidos desde el lanzamiento: una racha que ya se había roto sigue rota. Tus pases son privados: solo tú ves lo que tienes guardado o si un pase está sosteniendo tu racha. Los demás solo ven el número.",
+    "q18": "¿Qué son las comandas de la semana?",
+    "a18": "Cada lunes a las 00:00 UTC la cocina publica un menú de tres comandas, el mismo para todos: un entrante, un principal y una sugerencia del chef. Ninguna cuenta días activos; para eso están las rachas. Las comandas de variedad te piden usar más modelos o herramientas de lo habitual, o un modelo que no hayas tocado en un mes. Las de rivalidad apuntan a quien quedó justo por delante de ti la semana pasada: gasta más que esa persona, o ten un día mayor que su media. Ese objetivo sale de la clasificación final de la semana anterior, así que queda fijado toda la semana y no se mueve mientras lo persigues. Completar una comanda da XP (2, 4 y 6), y completar las tres añade un bonus de 3 XP por plato limpio. El XP de las comandas se suma al de las insignias y cuenta para tu rango de cocina, incluidos los tres rangos con estrella por encima de Master Chef."
   },
   "contribute": {
     "heading": "Contribuir",
@@ -816,5 +821,113 @@
       "default": "Así es como quedaste.",
       "tapToContinue": "toca para continuar"
     }
+  },
+  "quests": {
+    "title": "Comandas de la semana",
+    "explainer": "Tres comandas por semana, el mismo menú para todos. Completa una y ganas XP; las tres, un bonus. Las comandas de variedad cuentan los modelos y herramientas que usaste. Las de rivalidad apuntan a lo que gastó la semana pasada la persona que quedó justo por delante de ti: el objetivo se fija el lunes y ya no se mueve. Menú nuevo cada lunes a las 00:00 UTC; la clasificación final de la semana anterior llega unas horas después.",
+    "seasonWeek": "Temporada {season} · Semana {week}",
+    "resetsIn": "menú nuevo en {time}",
+    "durationDays": "{days} d {hours} h",
+    "durationHours": "{hours} h {minutes} min",
+    "durationMinutes": "{minutes} min",
+    "course": {
+      "starter": "Entrante",
+      "main": "Principal",
+      "special": "Sugerencia del chef"
+    },
+    "xpReward": "+{xp} XP",
+    "progressModels": "{value}/{target} modelos",
+    "progressNewModels": "{value}/{target} nuevo",
+    "progressTools": "{value}/{target} herramientas",
+    "progressAmount": "{value} / {target}",
+    "progressUnranked": "cualquier uso cuenta",
+    "progressPending": "llega el lunes por la mañana (UTC)",
+    "goalUnranked": "La semana pasada no estabas en la tabla. Cualquier uso te mete en la de esta semana",
+    "goalPending": "La clasificación final de la semana pasada aún se está contando",
+    "rivalAnon": "la persona que tienes delante",
+    "done": "Servida",
+    "served": "{done}/{total} servidas",
+    "xpOfXp": "{earned}/{total} XP",
+    "cleanPlateDone": "¡Plato limpio! Las tres servidas, bonus de +{xp} XP",
+    "cleanPlateHint": "Completa las tres para un plato limpio: bonus de +{xp} XP",
+    "cleanPlateHintOther": "Las tres en una semana son un plato limpio: bonus de +{xp} XP",
+    "totalServed": "{count, plural, one {# comanda servida} other {# comandas servidas}}",
+    "totalCleared": "{count, plural, one {# plato limpio} other {# platos limpios}}",
+    "clearStreak": "{count} semanas completas seguidas",
+    "toastEyebrow": "¡Marchando!",
+    "toastCleanPlateEyebrow": "¡Plato limpio!",
+    "toastCleanPlate": "Las tres comandas servidas",
+    "items": {
+      "tasting-flight": {
+        "title": "Degustación",
+        "goal": "Usa 3 modelos distintos esta semana"
+      },
+      "first-bite": {
+        "title": "Primer bocado",
+        "goal": "Ten un día mayor que el día medio de <rival></rival> la semana pasada",
+        "goalSelf": "Ten un día mayor que tu propio día medio de la semana pasada"
+      },
+      "next-in-line": {
+        "title": "El siguiente",
+        "goal": "Gasta más que <rival></rival> la semana pasada. Quedó n.º {rank}, justo por delante de ti",
+        "goalSelf": "Gasta más que en tu propia semana pasada"
+      },
+      "guest-kitchen": {
+        "title": "Cocina invitada",
+        "goal": "Usa 2 herramientas de código distintas esta semana"
+      },
+      "off-menu": {
+        "title": "Fuera de carta",
+        "goal": "Usa un modelo que no hayas tocado en 4 semanas"
+      },
+      "signature-dish": {
+        "title": "Plato estrella",
+        "goal": "Haz tu mejor día de las últimas 4 semanas"
+      },
+      "three-up": {
+        "title": "Tres puestos arriba",
+        "goal": "Gasta más que <rival></rival> la semana pasada. Quedó n.º {rank}",
+        "goalSelf": "Gasta más que en tu propia semana pasada"
+      },
+      "full-tasting": {
+        "title": "Menú degustación completo",
+        "goal": "Usa 5 modelos distintos esta semana"
+      }
+    }
+  },
+  "trophies": {
+    "title": "Vitrina de trofeos",
+    "manage": "Fijar insignias",
+    "empty": "Aún no hay insignias. Sincroniza tu uso y empezarán a llegar.",
+    "upNext": "A continuación",
+    "rarity": {
+      "common": "Común",
+      "uncommon": "Poco común",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Legendaria"
+    }
+  },
+  "ticker": {
+    "label": "Lo más destacado de la tabla",
+    "longestStreak": "racha más larga",
+    "days": "{count} d",
+    "biggestClimb": "mayor subida",
+    "places": "+{count}",
+    "leadGap": "ventaja del n.º 1",
+    "newcomer": "nuevo en la tabla",
+    "menu": "comandas de la semana",
+    "onTheBoard": "en la tabla"
+  },
+  "player": {
+    "label": "Tu posición",
+    "viewProfile": "tu perfil",
+    "chase": "<b>{gap}</b> por detrás de <user></user>. Adelanta y el puesto n.º {rank} es tuyo.",
+    "lead": "Le sacas <b>{gap}</b> a <user></user>.",
+    "streakStart": "No tienes ninguna racha en marcha. Usa hoy una herramienta compatible para empezar una.",
+    "streakSafe": "Hoy ya cuenta. Tu racha de {count} días está a salvo.",
+    "streakFrozen": "{days, plural, one {Un pase libre mantiene viva tu racha.} other {Los pases libres mantienen viva tu racha desde hace # días.}} Sincroniza hoy para dejar de gastarlos.",
+    "streakPending": "Aún no hay nada sincronizado de hoy. Quedan <time></time> para mantener tu racha de {count} días.",
+    "streakPendingCovered": "Aún no hay nada sincronizado de hoy. Quedan <time></time>, y un pase libre te cubre si se te pasa."
   }
 }

@@ -33,6 +33,9 @@ interface RawRivalRow {
   rival_image: string | null;
   rival_cost: string;
   rival_rank: number;
+  climb_username: string | null;
+  climb_cost: string;
+  climb_rank: number;
 }
 
 // ─── Day of week helper ─────────────────────────────────────────────────────
@@ -229,7 +232,9 @@ export async function generateAllRecaps(
     });
   }
 
-  // 7. Get rival (user ranked one above) for each user
+  // 7. Get rival (user ranked one above) for each user, and whoever finished
+  //    three places above them (first place, if that is closer) for the
+  //    "three up" weekly order
   const rivals = await db.execute(sql`
     WITH period_totals AS (
       SELECT
@@ -256,9 +261,13 @@ export async function generateAllRecaps(
       rival.github_username AS rival_username,
       rival.image AS rival_image,
       rival.total_cost::text AS rival_cost,
-      rival.rank::int AS rival_rank
+      rival.rank::int AS rival_rank,
+      climb.github_username AS climb_username,
+      climb.total_cost::text AS climb_cost,
+      climb.rank::int AS climb_rank
     FROM ranked r
     JOIN ranked rival ON rival.rank = r.rank - 1
+    JOIN ranked climb ON climb.rank = GREATEST(r.rank - 3, 1)
     WHERE r.rank > 1
   `);
 
@@ -271,6 +280,9 @@ export async function generateAllRecaps(
       rival_image: row.rival_image as string | null,
       rival_cost: row.rival_cost as string,
       rival_rank: Number(row.rival_rank),
+      climb_username: row.climb_username as string | null,
+      climb_cost: row.climb_cost as string,
+      climb_rank: Number(row.climb_rank),
     });
   }
 
@@ -348,6 +360,9 @@ export async function generateAllRecaps(
       rivalImage: rival?.rival_image ?? null,
       rivalGap,
       rivalRank: rival?.rival_rank ?? null,
+      climbUsername: rival?.climb_username ?? null,
+      climbGap: rival ? parseFloat(rival.climb_cost) - totalCost : null,
+      climbRank: rival?.climb_rank ?? null,
     };
 
     recapRows.push({ userId, data });

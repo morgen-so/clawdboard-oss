@@ -370,7 +370,7 @@ export function UsageChart({
     }`;
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
+    <div className="panel p-6">
       <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
           {title}
@@ -397,7 +397,7 @@ export function UsageChart({
                   aria-haspopup="listbox"
                   aria-expanded={viewOpen}
                   aria-label={t("view")}
-                  className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="flex items-center gap-1.5 panel px-2.5 py-1.5 font-mono text-xs font-medium text-foreground transition-colors hover:bg-surface-hover focus:outline-none focus:ring-1 focus:ring-accent"
                 >
                   {currentAggLabel}
                   <svg
@@ -414,7 +414,7 @@ export function UsageChart({
                 {viewOpen && (
                   <div
                     role="listbox"
-                    className="absolute right-0 top-full z-50 mt-1 min-w-[8rem] overflow-hidden rounded-lg border border-border bg-surface shadow-lg"
+                    className="absolute right-0 top-full z-50 mt-1 min-w-[8rem] overflow-hidden panel shadow-lg"
                   >
                     {AGGREGATIONS.map((a) => (
                       <button
@@ -440,7 +440,7 @@ export function UsageChart({
               </div>
             </div>
           )}
-          <div className="flex items-center rounded-lg border border-border bg-surface overflow-hidden">
+          <div className="flex items-center panel overflow-hidden">
             {METRICS.map((m) => (
               <button
                 key={m.value}

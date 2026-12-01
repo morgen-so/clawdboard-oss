@@ -6,7 +6,7 @@ export async function ProfileJoinCta() {
   const t = await getTranslations("profile");
 
   return (
-    <div className="rounded-lg border border-accent/20 bg-accent/[0.03] p-5">
+    <div className="panel-accent p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-display text-sm font-semibold text-foreground">

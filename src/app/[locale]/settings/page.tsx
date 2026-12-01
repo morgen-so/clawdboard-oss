@@ -14,7 +14,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Header } from "@/components/layout/Header";
 import { SettingsClient } from "@/components/settings/SettingsClient";
 import { BadgesClient } from "@/components/settings/BadgesClient";
-import { getUserDailyData, getUserRank } from "@/lib/db/cached";
+import { getUserDailyData, getUserQuestData, getUserRank } from "@/lib/db/cached";
 import { computeFullBadgeState } from "@/lib/badges";
 import { persistEarnedBadges } from "@/lib/db/profile";
 import { rebuildLeaderboardSnapshot, runSnapshotJob } from "@/lib/snapshot/build";
@@ -46,7 +46,7 @@ export default async function SettingsPage() {
   const tAgo = await getTranslations("timeAgo");
 
   // Fetch user settings and badge data in parallel
-  const [userRows, allDailyData, rank] = await Promise.all([
+  const [userRows, allDailyData, rank, questData] = await Promise.all([
     db
       .select({
         cookingUrl: users.cookingUrl,
@@ -61,6 +61,7 @@ export default async function SettingsPage() {
       .limit(1),
     getUserDailyData(session.user.id),
     getUserRank(session.user.id),
+    getUserQuestData(session.user.id),
   ]);
 
   const [user] = userRows;
@@ -69,7 +70,7 @@ export default async function SettingsPage() {
     session.user.githubUsername ?? session.user.name ?? "user";
 
   const { badges, totalXp, xpProgress, allEarnedIds, newlyEarnedIds, isFirstComputation } =
-    computeFullBadgeState(allDailyData, rank, (user?.earnedBadges ?? []) as string[]);
+    computeFullBadgeState(allDailyData, rank, (user?.earnedBadges ?? []) as string[], questData);
 
   // Persist newly earned badges after response (serverless-safe), and
   // refresh the snapshot's copy so profile views don't save them again.
@@ -81,7 +82,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header
         subtitle="settings"
         rightContent={
@@ -94,7 +95,7 @@ export default async function SettingsPage() {
 
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 space-y-6">
         {/* Profile */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("profile")}
@@ -144,7 +145,7 @@ export default async function SettingsPage() {
         </section>
 
         {/* Badges & Kitchen Rank */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("badgesAndKitchenRank")}
@@ -161,7 +162,7 @@ export default async function SettingsPage() {
         </section>
 
         {/* Sync Status */}
-        <section className="rounded-lg border border-border bg-surface p-6">
+        <section className="panel p-6">
           <h2 className="font-display text-sm font-bold text-foreground mb-4">
             <span className="font-mono text-accent mr-2">$</span>
             {t("syncStatus")}

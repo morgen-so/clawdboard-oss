@@ -144,7 +144,7 @@ export default async function TeamProfilePage({ params, searchParams }: PageProp
   const formerMembers = members.filter((m) => m.leftAt !== null);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <JsonLd
         data={breadcrumbLd([
           { name: "Teams", item: `${BASE_URL}/teams` },
@@ -216,7 +216,7 @@ export default async function TeamProfilePage({ params, searchParams }: PageProp
         </div>
 
         {/* Team profile card with stat cards */}
-        <div className="rounded-lg border border-border bg-surface p-6">
+        <div className="panel p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
               <div className="flex items-center gap-3">

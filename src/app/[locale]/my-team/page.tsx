@@ -34,7 +34,7 @@ export default async function MyTeamPage() {
 
   // No teams → show create form
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       <Header
         subtitle="my team"
         rightContent={

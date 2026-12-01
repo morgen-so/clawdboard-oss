@@ -21,7 +21,9 @@ import {
 //                     their rank, the sitemap's lists. Rebuilt after every
 //                     sync and every hour.
 //   users/<id>.json   one user's summary, daily rows and models per period,
-//                     all-time summary and daily rows, public teams, recaps. Rebuilt after
+//                     all-time summary and daily rows, public teams, recaps,
+//                     what weekly orders read (models and tools per day,
+//                     weekly standings). Rebuilt after
 //                     that user syncs and every hour.
 //   stats.json        the /stats and /stats/tools pages.
 //   models.json       every /stats/models/<slug> page. Both rebuilt hourly.
@@ -134,6 +136,7 @@ function userJobs(build: SnapshotBuild, userId: string): Array<() => Promise<unk
     () => build.add(SNAP.userDaily, userId),
     () => build.add(SNAP.userPublicTeams, userId),
     () => build.add(SNAP.userRecaps, userId),
+    () => build.add(SNAP.userQuests, userId),
   ];
 }
 

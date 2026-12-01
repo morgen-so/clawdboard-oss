@@ -56,7 +56,7 @@ export default async function TeamSettingsPage({ params }: PageProps) {
   const t = await getTranslations("team");
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       <Header
         subtitle="settings"
         rightContent={

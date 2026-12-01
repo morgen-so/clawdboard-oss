@@ -7,6 +7,8 @@ import { StreakAura } from "@/components/ui/StreakAura";
 import { getStreakTier } from "@/lib/streak-tiers";
 import { DAYS_PER_PASS, type StreakState } from "@/lib/streak";
 import { formatMonthYear, formatTokensCompact, formatUsd } from "@/lib/format";
+import type { KitchenRank, XpProgress } from "@/lib/kitchen-rank";
+import { RankChip, XpBar } from "@/components/game/KitchenRankHud";
 
 interface ProfileHeaderProps {
   user: ProfileUser;
@@ -14,6 +16,9 @@ interface ProfileHeaderProps {
   rank: UserRank;
   streak: StreakState;
   teams?: Array<{ teamName: string; teamSlug: string }>;
+  kitchenRank: KitchenRank;
+  totalXp: number;
+  xpProgress: XpProgress;
   children?: React.ReactNode;
 }
 
@@ -33,6 +38,9 @@ export async function ProfileHeader({
   rank,
   streak,
   teams,
+  kitchenRank,
+  totalXp,
+  xpProgress,
   children,
 }: ProfileHeaderProps) {
   const t = await getTranslations("profile");
@@ -46,10 +54,17 @@ export async function ProfileHeader({
   const streakTier = getStreakTier(currentStreak);
 
   return (
-    <div className="rounded-lg border border-border bg-surface p-6">
+    <div className="panel relative overflow-hidden p-5 sm:p-6">
+      {/* A wash of the streak's colour behind the avatar. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full opacity-[0.16] blur-3xl"
+        style={{ background: currentStreak > 0 ? streakTier.staticRingColor : "var(--accent)" }}
+      />
+
       {/* User info + share */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-5">
+      <div className="relative mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-5">
           <StreakAura streak={currentStreak} size="md">
             {user.image ? (
               <Image
@@ -65,11 +80,14 @@ export async function ProfileHeader({
               </div>
             )}
           </StreakAura>
-          <div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground break-words">
-              {user.githubUsername ?? user.name ?? "Anonymous"}
-            </h1>
-            <p className="text-sm text-muted">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-foreground break-words">
+                {user.githubUsername ?? user.name ?? "Anonymous"}
+              </h1>
+              <RankChip rank={kitchenRank} size="md" />
+            </div>
+            <p className="mt-1 text-sm text-muted">
               {t("memberSince", { date: formatMonthYear(user.createdAt) })}
             </p>
             {user.cookingUrl && (
@@ -106,10 +124,13 @@ export async function ProfileHeader({
         {children}
       </div>
 
+      {/* XP towards the next kitchen rank */}
+      <XpBar className="relative mb-5" totalXp={totalXp} progress={xpProgress} />
+
       {/* Stat cards grid */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-5">
         {/* Total Cost */}
-        <div className="rounded-lg bg-background p-4">
+        <div className="well p-4">
           <p className="text-xs font-medium text-muted mb-1">{t("cost")}</p>
           <p className="font-mono text-lg font-semibold text-accent">
             {formatUsd(summary.totalCost)}
@@ -117,7 +138,7 @@ export async function ProfileHeader({
         </div>
 
         {/* Total Tokens */}
-        <div className="rounded-lg bg-background p-4">
+        <div className="well p-4">
           <p className="text-xs font-medium text-muted mb-1">{t("tokens")}</p>
           <p className="font-mono text-lg font-semibold text-foreground">
             {formatTokensCompact(totalTokens)}
@@ -125,7 +146,7 @@ export async function ProfileHeader({
         </div>
 
         {/* Active Days */}
-        <div className="rounded-lg bg-background p-4">
+        <div className="well p-4">
           <p className="text-xs font-medium text-muted mb-1">{t("daysActive")}</p>
           <p className="font-mono text-lg font-semibold text-foreground">
             {summary.activeDays}
@@ -133,7 +154,7 @@ export async function ProfileHeader({
         </div>
 
         {/* Current Streak */}
-        <div className="rounded-lg bg-background p-4">
+        <div className="well p-4">
           <p className="text-xs font-medium text-muted mb-1">{t("streak")}</p>
           <p className="font-mono text-lg font-semibold text-foreground">
             {currentStreak > 0 ? (
@@ -170,9 +191,9 @@ export async function ProfileHeader({
         </div>
 
         {/* Global Rank */}
-        <div className="rounded-lg bg-background p-4 col-span-2 sm:col-span-1">
+        <div className="well p-4 col-span-2 sm:col-span-1">
           <p className="text-xs font-medium text-muted mb-1">{t("rank")}</p>
-          <p className="font-mono text-lg font-semibold text-accent">
+          <p className="font-mono text-lg font-semibold text-marigold">
             #{rank.rank}
           </p>
           <p className="text-xs text-muted">

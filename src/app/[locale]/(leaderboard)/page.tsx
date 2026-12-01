@@ -12,6 +12,9 @@ import {
   redactStreakPasses,
   getVibeCoderCount,
   getCommunityStatsCached,
+  getUserDailyData,
+  getUserQuestData,
+  getUserRank,
   VALID_PERIODS,
   VALID_SORTS,
   VALID_ORDERS,
@@ -29,7 +32,16 @@ import { TimeFilter } from "@/components/leaderboard/TimeFilter";
 import { HeroSection } from "@/components/leaderboard/HeroSection";
 import { SyncBanner } from "@/components/leaderboard/SyncBanner";
 import { SyncCountdown } from "@/components/leaderboard/SyncCountdown";
-import { YourPosition } from "@/components/leaderboard/YourPosition";
+import {
+  YourPosition,
+  type PlayerState,
+  type Rival,
+} from "@/components/leaderboard/YourPosition";
+import { Podium } from "@/components/leaderboard/Podium";
+import { Ticker } from "@/components/leaderboard/Ticker";
+import { computeFullBadgeState } from "@/lib/badges";
+import { computeQuestLog } from "@/lib/quests";
+import { computeStreakState } from "@/lib/streak";
 import { BadgePrompt } from "@/components/leaderboard/BadgePrompt";
 import { RecapBanner } from "@/components/recaps/RecapBanner";
 import { SignInButton } from "@/components/auth/SignInButton";
@@ -122,6 +134,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
   let lastSyncAt: Date | null = null;
   let syncIntervalMs: number | null = null;
   let badgePromptDismissed = false;
+  let earnedBadgeIds: string[] = [];
 
   if (session?.user?.id) {
     const [user] = await db
@@ -129,6 +142,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
         lastSyncAt: users.lastSyncAt,
         syncIntervalMs: users.syncIntervalMs,
         badgePromptDismissedAt: users.badgePromptDismissedAt,
+        earnedBadges: users.earnedBadges,
       })
       .from(users)
       .where(eq(users.id, session.user.id))
@@ -137,6 +151,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
     lastSyncAt = user?.lastSyncAt ?? null;
     syncIntervalMs = user?.syncIntervalMs ?? null;
     badgePromptDismissed = user?.badgePromptDismissedAt !== null;
+    earnedBadgeIds = (user?.earnedBadges ?? []) as string[];
   }
 
   const displayName = session?.user?.githubUsername ?? session?.user?.name ?? "user";
@@ -149,8 +164,58 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
        ?? undefined)
     : undefined;
 
+  // The signed-in user's game state for the player card: kitchen rank, XP,
+  // this week's orders and whether today's streak day is in yet. Their own
+  // data only, so the pass state in it never reaches anyone else.
+  let player: PlayerState | undefined;
+  if (session?.user?.id && myRow) {
+    const [myDailyData, myRank, myQuestData] = await Promise.all([
+      getUserDailyData(session.user.id),
+      getUserRank(session.user.id),
+      getUserQuestData(session.user.id),
+    ]);
+    const { totalXp, kitchenRank, xpProgress, questLog } = computeFullBadgeState(
+      myDailyData,
+      myRank,
+      earnedBadgeIds,
+      myQuestData
+    );
+    player = {
+      badgeState: { totalXp, kitchenRank, xpProgress, questLog },
+      streak: computeStreakState(myDailyData),
+    };
+  }
+
+  // The podium and the "who to chase" line only make sense on the board's
+  // natural order: biggest spend first.
+  const isDefaultOrder = sort === "cost" && order === "desc";
+  const showPodium = isDefaultOrder && rows.length >= 3;
+
+  let rival: Rival | undefined;
+  if (myRow && isDefaultOrder) {
+    const myCost = Number(myRow.totalCost);
+    const neighbour = rows.find(
+      (r) => r.rank === (myRow.rank === 1 ? 2 : myRow.rank - 1)
+    );
+    if (neighbour?.githubUsername) {
+      const gap = Math.abs(Number(neighbour.totalCost) - myCost);
+      if (gap > 0) {
+        rival = {
+          kind: myRow.rank === 1 ? "ahead" : "behind",
+          username: neighbour.githubUsername,
+          rank: neighbour.rank,
+          gap,
+        };
+      }
+    }
+  }
+
+  // This week's menu is the same for everyone, so the ticker can name it on a
+  // public page. An empty history gives the menu with nothing done.
+  const thisWeek = computeQuestLog([]).current;
+
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {/* JSON-LD */}
       <JsonLd data={jsonLd} />
       <JsonLd data={buildItemListLd(rows)} />
@@ -195,6 +260,9 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
             longestStreak={communityStats.longestStreak}
           />
         )}
+
+        {/* What's happening on the board right now */}
+        <Ticker rows={rows} totalCount={totalCount} week={thisWeek} />
 
         {/* Individuals/Teams toggle */}
         <LeaderboardToggle active="individuals" />
@@ -253,15 +321,29 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
                 }
               : undefined
           }
+          player={player}
+          rival={rival}
           period={period}
           rangeFrom={range?.from}
           rangeTo={range?.to}
         />
 
+        {/* Top three on the podium; the table carries on from fourth. */}
+        {showPodium && (
+          <Podium
+            rows={rows}
+            currentUserId={session?.user?.id}
+            period={period}
+            rangeFrom={range?.from}
+            rangeTo={range?.to}
+          />
+        )}
+
         {/* Leaderboard table */}
         <LeaderboardTable
           key={`${period}-${sort}-${order}-${range?.from ?? ""}-${range?.to ?? ""}`}
           rows={rows}
+          skipTop={showPodium ? 3 : 0}
           sort={sort}
           order={order}
           currentUserId={session?.user?.id}
