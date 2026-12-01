@@ -8,7 +8,7 @@
 import type { DailyDataRow } from "./db/profile";
 import { getKitchenRank, getXpProgress, type XpProgress } from "./kitchen-rank";
 import { computeCurrentStreak } from "./streak";
-import { computeQuestLog, type QuestLog } from "./quests";
+import { computeQuestLog, type QuestData, type QuestLog } from "./quests";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -317,15 +317,20 @@ export type BadgeState = {
  * Accepts optional previouslyEarnedBadgeIds so badges persist forever once
  * earned. Streak badges use current (active) streak only — historical streaks
  * don't count. Returns newlyEarnedIds for the caller to persist.
+ *
+ * `questData` is what weekly orders read beyond the daily rows (see
+ * getUserQuestData). Without it, variety orders read as untouched and rivalry
+ * orders as unranked, so pass it wherever XP is shown.
  */
 export function computeFullBadgeState(
   allDailyData: DailyDataRow[],
   rankInfo: { rank: number; totalUsers: number; percentile: number },
   previouslyEarnedBadgeIds: string[] = [],
+  questData?: QuestData,
 ): BadgeState {
   const { totalCost, ...restInputs } = computeBadgeInputs(allDailyData);
   const currentStreak = computeCurrentStreak(allDailyData);
-  const questLog = computeQuestLog(allDailyData);
+  const questLog = computeQuestLog(allDailyData, questData);
   const badges = computeBadges({
     streak: currentStreak,
     totalCost,

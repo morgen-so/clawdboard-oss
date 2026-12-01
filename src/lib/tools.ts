@@ -111,6 +111,21 @@ const TOOL_REGISTRY: Record<string, ToolMeta> = {
 
 const FALLBACK_COLOR = "#6366f1";
 
+/**
+ * Sources that are the same tool under another name: a desktop build, or a
+ * subscription tier. Anything not listed is its own tool.
+ */
+const TOOL_FAMILIES: Record<string, string> = {
+  "claude-code-desktop": "claude-code",
+  "opencode-go": "opencode",
+  "opencode-zen": "opencode",
+};
+
+/** The tool a source belongs to, for anything that counts distinct tools. */
+export function toolFamily(source: string): string {
+  return TOOL_FAMILIES[source] ?? source;
+}
+
 export function getToolMeta(slug: string): ToolMeta {
   return (
     TOOL_REGISTRY[slug] ?? {

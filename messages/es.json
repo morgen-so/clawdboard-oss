@@ -480,7 +480,7 @@
     "q17": "¿Qué son los pases libres de racha?",
     "a17": "Cada 75 días de racha ininterrumpida ganas un pase libre. Un pase cubre exactamente un día perdido: tu racha sobrevive y el día cubierto aparece en azul en tu cuadrícula de actividad. Los pases sin usar se acumulan, así que tres pases guardados cubren tres días perdidos, juntos o separados. El día que cubre un pase no suma a tu racha -- el número sigue siendo un recuento de los días en que realmente apareciste. Los pases se cuentan desde tu racha actual y solo cubren días perdidos desde el lanzamiento: una racha que ya se había roto sigue rota. Tus pases son privados: solo tú ves lo que tienes guardado o si un pase está sosteniendo tu racha. Los demás solo ven el número.",
     "q18": "¿Qué son las comandas de la semana?",
-    "a18": "Cada lunes a las 00:00 UTC la cocina publica un menú de tres comandas, el mismo para todos: un entrante, un principal y una sugerencia del chef. Piden cosas como estar activo tres días, cuatro días seguidos o usar más tokens que la semana anterior. Completar una da XP (2, 4 y 6), y completar las tres en una semana añade un bonus de 3 XP por plato limpio. Las comandas se miden contra tu propio uso reciente, nunca contra el de otros ni en dólares, así que todos juegan al mismo juego. El XP de las comandas se suma al de las insignias y cuenta para tu rango de cocina, incluidos los tres rangos con estrella por encima de Master Chef. Tu progreso aparece en tu perfil y, si has iniciado sesión, en la tabla de clasificación."
+    "a18": "Cada lunes a las 00:00 UTC la cocina publica un menú de tres comandas, el mismo para todos: un entrante, un principal y una sugerencia del chef. Ninguna cuenta días activos; para eso están las rachas. Las comandas de variedad te piden usar más modelos o herramientas de lo habitual, o un modelo que no hayas tocado en un mes. Las de rivalidad apuntan a quien quedó justo por delante de ti la semana pasada: gasta más que esa persona, o ten un día mayor que su media. Ese objetivo sale de la clasificación final de la semana anterior, así que queda fijado toda la semana y no se mueve mientras lo persigues. Completar una comanda da XP (2, 4 y 6), y completar las tres añade un bonus de 3 XP por plato limpio. El XP de las comandas se suma al de las insignias y cuenta para tu rango de cocina, incluidos los tres rangos con estrella por encima de Master Chef."
   },
   "contribute": {
     "heading": "Contribuir",
@@ -824,7 +824,7 @@
   },
   "quests": {
     "title": "Comandas de la semana",
-    "explainer": "Tres comandas por semana, el mismo menú para todos. Completa una y ganas XP; las tres, un bonus. Cuentan los días en que usaste una herramienta compatible; «tu ritmo habitual» es la media de tus días activos de las últimas 4 semanas, en tokens. Menú nuevo cada lunes a las 00:00 UTC.",
+    "explainer": "Tres comandas por semana, el mismo menú para todos. Completa una y ganas XP; las tres, un bonus. Las comandas de variedad cuentan los modelos y herramientas que usaste. Las de rivalidad apuntan a lo que gastó la semana pasada la persona que quedó justo por delante de ti: el objetivo se fija el lunes y ya no se mueve. Menú nuevo cada lunes a las 00:00 UTC; la clasificación final de la semana anterior llega unas horas después.",
     "seasonWeek": "Temporada {season} · Semana {week}",
     "resetsIn": "menú nuevo en {time}",
     "durationDays": "{days} d {hours} h",
@@ -836,8 +836,15 @@
       "special": "Sugerencia del chef"
     },
     "xpReward": "+{xp} XP",
-    "progressDays": "{value}/{target} días",
-    "progressTokens": "{value} / {target}",
+    "progressModels": "{value}/{target} modelos",
+    "progressNewModels": "{value}/{target} nuevo",
+    "progressTools": "{value}/{target} herramientas",
+    "progressAmount": "{value} / {target}",
+    "progressUnranked": "cualquier uso cuenta",
+    "progressPending": "llega el lunes por la mañana (UTC)",
+    "goalUnranked": "La semana pasada no estabas en la tabla. Cualquier uso te mete en la de esta semana",
+    "goalPending": "La clasificación final de la semana pasada aún se está contando",
+    "rivalAnon": "la persona que tienes delante",
     "done": "Servida",
     "served": "{done}/{total} servidas",
     "xpOfXp": "{earned}/{total} XP",
@@ -851,61 +858,40 @@
     "toastCleanPlateEyebrow": "¡Plato limpio!",
     "toastCleanPlate": "Las tres comandas servidas",
     "items": {
-      "mise-en-place": {
-        "title": "Mise en place",
-        "desc": "Mantente activo 3 días esta semana"
+      "tasting-flight": {
+        "title": "Degustación",
+        "goal": "Usa 3 modelos distintos esta semana"
       },
-      "weekend-shift": {
-        "title": "Turno de fin de semana",
-        "desc": "Mantente activo el sábado o el domingo"
+      "first-bite": {
+        "title": "Primer bocado",
+        "goal": "Ten un día mayor que el día medio de <rival></rival> la semana pasada",
+        "goalSelf": "Ten un día mayor que tu propio día medio de la semana pasada"
       },
-      "back-to-back": {
-        "title": "Uno tras otro",
-        "desc": "Mantente activo 2 días seguidos"
+      "next-in-line": {
+        "title": "El siguiente",
+        "goal": "Gasta más que <rival></rival> la semana pasada. Quedó n.º {rank}, justo por delante de ti",
+        "goalSelf": "Gasta más que en tu propia semana pasada"
       },
-      "warm-up": {
-        "title": "Precalentar",
-        "desc": "Ten 1 día por encima de tu ritmo habitual"
+      "guest-kitchen": {
+        "title": "Cocina invitada",
+        "goal": "Usa 2 herramientas de código distintas esta semana"
       },
-      "full-service": {
-        "title": "Servicio completo",
-        "desc": "Mantente activo 5 días esta semana"
-      },
-      "on-a-roll": {
-        "title": "En racha",
-        "desc": "Mantente activo 4 días seguidos"
-      },
-      "turn-up-the-heat": {
-        "title": "Sube el fuego",
-        "desc": "Usa más tokens que la semana pasada"
-      },
-      "rush-hour": {
-        "title": "Hora punta",
-        "desc": "Ten 3 días por encima de tu ritmo habitual"
-      },
-      "double-shift": {
-        "title": "Doble turno",
-        "desc": "Mantente activo el sábado y el domingo"
-      },
-      "no-days-off": {
-        "title": "Sin día libre",
-        "desc": "Mantente activo todos los días de la semana"
-      },
-      "rolling-boil": {
-        "title": "A borbotones",
-        "desc": "Mantente activo 6 días seguidos"
+      "off-menu": {
+        "title": "Fuera de carta",
+        "goal": "Usa un modelo que no hayas tocado en 4 semanas"
       },
       "signature-dish": {
         "title": "Plato estrella",
-        "desc": "Supera tu mejor día de las últimas 4 semanas"
+        "goal": "Haz tu mejor día de las últimas 4 semanas"
       },
-      "dinner-rush": {
-        "title": "El servicio de la cena",
-        "desc": "Ten 5 días por encima de tu ritmo habitual"
+      "three-up": {
+        "title": "Tres puestos arriba",
+        "goal": "Gasta más que <rival></rival> la semana pasada. Quedó n.º {rank}",
+        "goalSelf": "Gasta más que en tu propia semana pasada"
       },
-      "second-helping": {
-        "title": "Repetir plato",
-        "desc": "Usa un 25 % más de tokens que la semana pasada"
+      "full-tasting": {
+        "title": "Menú degustación completo",
+        "goal": "Usa 5 modelos distintos esta semana"
       }
     }
   },

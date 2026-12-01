@@ -480,7 +480,7 @@
     "q17": "Was sind Freitickets für die Serie?",
     "a17": "Alle 75 Tage einer ungebrochenen Serie gibt es ein Freiticket. Ein Ticket deckt genau einen verpassten Tag ab: die Serie hält, und der abgedeckte Tag erscheint blau in deinem Aktivitätsraster. Ungenutzte Tickets sammeln sich an, drei übrige Tickets decken also drei verpasste Tage ab, zusammenhängend oder verteilt. Der abgedeckte Tag zählt nicht zur Serie -- die Zahl bleibt ein Zähler der Tage, an denen du wirklich da warst. Tickets zählen ab deiner aktuellen Serie und decken nur Tage ab, die seit dem Start verpasst wurden: eine bereits gerissene Serie bleibt gerissen. Deine Tickets sind privat: nur du siehst, was du übrig hast oder ob ein Ticket deine Serie gerade hält. Alle anderen sehen nur die Zahl.",
     "q18": "Was sind die Bestellungen der Woche?",
-    "a18": "Jeden Montag um 00:00 UTC hängt die Küche ein Menü mit drei Bestellungen aus, für alle dasselbe: eine Vorspeise, einen Hauptgang und eine Empfehlung des Hauses. Gefragt ist zum Beispiel, an drei Tagen aktiv zu sein, vier Tage in Folge, oder mehr Tokens zu verbrauchen als in der Vorwoche. Eine erledigte Bestellung bringt XP (2, 4 und 6), und wer alle drei in einer Woche schafft, bekommt 3 XP Bonus für den leeren Teller. Gemessen wird an deiner eigenen Nutzung der letzten Wochen, nie an der von anderen und nie in Dollar, also spielen alle dasselbe Spiel. Die XP aus Bestellungen kommen zu den XP aus Abzeichen dazu und zählen für deinen Küchenrang, auch für die drei Sterne-Ränge über Master Chef. Deinen Fortschritt siehst du auf deinem Profil und, wenn du angemeldet bist, in der Rangliste."
+    "a18": "Jeden Montag um 00:00 UTC hängt die Küche ein Menü mit drei Bestellungen aus, für alle dasselbe: eine Vorspeise, einen Hauptgang und eine Empfehlung des Hauses. Keine davon zählt aktive Tage; dafür gibt es die Serien. Vielfalt-Bestellungen verlangen mehr Modelle oder Tools als sonst, oder ein Modell, das du seit einem Monat nicht angefasst hast. Rivalen-Bestellungen zielen auf die Person, die letzte Woche direkt vor dir gelandet ist: mehr ausgeben als sie, oder einen Tag schaffen, der größer ist als ihr Durchschnitt. Dieses Ziel stammt aus dem Endstand der Vorwoche, steht also die ganze Woche fest und kann sich nicht bewegen, während du ihm nachjagst. Eine erledigte Bestellung bringt XP (2, 4 und 6), und wer alle drei schafft, bekommt 3 XP Bonus für den leeren Teller. Die XP aus Bestellungen kommen zu den XP aus Abzeichen dazu und zählen für deinen Küchenrang, auch für die drei Sterne-Ränge über Master Chef."
   },
   "contribute": {
     "heading": "Beitragen",
@@ -824,7 +824,7 @@
   },
   "quests": {
     "title": "Bestellungen der Woche",
-    "explainer": "Drei Bestellungen pro Woche, dasselbe Menü für alle. Eine erledigte bringt XP, alle drei einen Bonus. Gezählt werden Tage, an denen du ein unterstütztes Tool genutzt hast; dein „übliches Tempo“ ist der Durchschnitt deiner aktiven Tage der letzten 4 Wochen, in Tokens. Neues Menü jeden Montag um 00:00 UTC.",
+    "explainer": "Drei Bestellungen pro Woche, dasselbe Menü für alle. Eine erledigte bringt XP, alle drei einen Bonus. Vielfalt-Bestellungen zählen die Modelle und Tools, die du genutzt hast. Rivalen-Bestellungen zielen auf das, was die Person direkt vor dir letzte Woche ausgegeben hat: Das Ziel steht am Montag fest und bewegt sich danach nicht mehr. Neues Menü jeden Montag um 00:00 UTC; der Endstand der Vorwoche kommt ein paar Stunden später.",
     "seasonWeek": "Saison {season} · Woche {week}",
     "resetsIn": "neues Menü in {time}",
     "durationDays": "{days} T {hours} Std",
@@ -836,8 +836,15 @@
       "special": "Empfehlung des Hauses"
     },
     "xpReward": "+{xp} XP",
-    "progressDays": "{value}/{target} Tage",
-    "progressTokens": "{value} / {target}",
+    "progressModels": "{value}/{target} Modelle",
+    "progressNewModels": "{value}/{target} neu",
+    "progressTools": "{value}/{target} Tools",
+    "progressAmount": "{value} / {target}",
+    "progressUnranked": "jede Nutzung zählt",
+    "progressPending": "kommt Montagmorgen (UTC)",
+    "goalUnranked": "Letzte Woche warst du nicht in der Rangliste. Jede Nutzung bringt dich diese Woche hinein",
+    "goalPending": "Der Endstand der letzten Woche wird noch ausgezählt",
+    "rivalAnon": "die Person vor dir",
     "done": "Serviert",
     "served": "{done}/{total} serviert",
     "xpOfXp": "{earned}/{total} XP",
@@ -851,61 +858,40 @@
     "toastCleanPlateEyebrow": "Teller leer!",
     "toastCleanPlate": "Alle drei Bestellungen serviert",
     "items": {
-      "mise-en-place": {
-        "title": "Mise en place",
-        "desc": "An 3 Tagen dieser Woche aktiv sein"
+      "tasting-flight": {
+        "title": "Kostprobe",
+        "goal": "Diese Woche 3 verschiedene Modelle nutzen"
       },
-      "weekend-shift": {
-        "title": "Wochenendschicht",
-        "desc": "Am Samstag oder Sonntag aktiv sein"
+      "first-bite": {
+        "title": "Erster Bissen",
+        "goal": "Einen Tag schaffen, der größer ist als der Durchschnittstag von <rival></rival> letzte Woche",
+        "goalSelf": "Einen Tag schaffen, der größer ist als dein eigener Durchschnittstag letzte Woche"
       },
-      "back-to-back": {
-        "title": "Schlag auf Schlag",
-        "desc": "2 Tage in Folge aktiv sein"
+      "next-in-line": {
+        "title": "Der Nächste, bitte",
+        "goal": "Mehr ausgeben als <rival></rival> letzte Woche. Platz {rank}, direkt vor dir",
+        "goalSelf": "Mehr ausgeben als in deiner eigenen letzten Woche"
       },
-      "warm-up": {
-        "title": "Vorheizen",
-        "desc": "1 Tag über deinem üblichen Tempo liegen"
+      "guest-kitchen": {
+        "title": "Gastküche",
+        "goal": "Diese Woche 2 verschiedene Coding-Tools nutzen"
       },
-      "full-service": {
-        "title": "Voller Service",
-        "desc": "An 5 Tagen dieser Woche aktiv sein"
-      },
-      "on-a-roll": {
-        "title": "Gut in Fahrt",
-        "desc": "4 Tage in Folge aktiv sein"
-      },
-      "turn-up-the-heat": {
-        "title": "Hitze hochdrehen",
-        "desc": "Mehr Tokens als letzte Woche verbrauchen"
-      },
-      "rush-hour": {
-        "title": "Stoßzeit",
-        "desc": "3 Tage über deinem üblichen Tempo liegen"
-      },
-      "double-shift": {
-        "title": "Doppelschicht",
-        "desc": "Am Samstag und am Sonntag aktiv sein"
-      },
-      "no-days-off": {
-        "title": "Kein Ruhetag",
-        "desc": "An jedem Tag dieser Woche aktiv sein"
-      },
-      "rolling-boil": {
-        "title": "Sprudelnd kochen",
-        "desc": "6 Tage in Folge aktiv sein"
+      "off-menu": {
+        "title": "Nicht auf der Karte",
+        "goal": "Ein Modell nutzen, das du seit 4 Wochen nicht angefasst hast"
       },
       "signature-dish": {
         "title": "Signature-Gericht",
-        "desc": "Deinen besten Tag der letzten 4 Wochen übertreffen"
+        "goal": "Deinen stärksten Tag der letzten 4 Wochen hinlegen"
       },
-      "dinner-rush": {
-        "title": "Abendansturm",
-        "desc": "5 Tage über deinem üblichen Tempo liegen"
+      "three-up": {
+        "title": "Drei Plätze rauf",
+        "goal": "Mehr ausgeben als <rival></rival> letzte Woche. Platz {rank}",
+        "goalSelf": "Mehr ausgeben als in deiner eigenen letzten Woche"
       },
-      "second-helping": {
-        "title": "Nachschlag",
-        "desc": "25 % mehr Tokens als letzte Woche verbrauchen"
+      "full-tasting": {
+        "title": "Großes Degustationsmenü",
+        "goal": "Diese Woche 5 verschiedene Modelle nutzen"
       }
     }
   },

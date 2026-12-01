@@ -18,7 +18,7 @@ export const logEntries: LogEntry[] = [
         title: "Weekly orders",
         type: "feature",
         description:
-          "Every Monday the kitchen posts a menu of three orders: a starter, a main and a chef's special, the same for everyone. They ask for things like three active days, four days in a row, or more tokens than your own last week. Each one pays XP and clearing all three adds a clean-plate bonus. Orders are measured against your own history, never against anyone else's spend, so a small account plays the same game as a big one. Your progress is on your profile and on the leaderboard, with an \"Order up!\" when one lands.",
+          "Every Monday the kitchen posts a menu of three orders: a starter, a main and a chef's special, the same for everyone. None of them count active days, because streaks already do that. Variety orders ask for more models or tools than you usually reach for, or one you haven't touched in a month. Rivalry orders name the person who finished just above you last week and ask you to out-spend what they spent; that target is fixed on Monday, so it can't move while you chase it. Each order pays XP and clearing all three adds a clean-plate bonus. Your progress is on your profile and on the leaderboard, with an \"Order up!\" when one lands.",
       },
       {
         title: "Stars above Master Chef",

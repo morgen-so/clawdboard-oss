@@ -12,6 +12,7 @@ import {
   getUserDailyData as getLiveDailyData,
   getUserModelBreakdown as getLiveModelBreakdown,
 } from "@/lib/db/profile";
+import { getUserQuestData as getLiveQuestData } from "@/lib/db/quests";
 import {
   getUserByUsername,
   getUserSummary,
@@ -23,6 +24,7 @@ import {
   getUserRank,
   getUserPublicTeams,
   getAllRecaps,
+  getUserQuestData,
   VALID_PERIODS,
   parseDateRange,
   type Period,
@@ -227,7 +229,7 @@ export default async function UserProfilePage({
       ? [getUncachedSummary, getUncachedDailyData, getUncachedModelBreakdown]
       : [getUserSummary, getUserDailyData, getUserModelBreakdown];
 
-  const [summary, filteredDailyData, allDailyData, modelData, rank, publicTeams, userRecaps, compareUser] =
+  const [summary, filteredDailyData, allDailyData, modelData, rank, publicTeams, userRecaps, questData, compareUser] =
     await Promise.all([
       getSummary(user.id, period, range),
       getDaily(user.id, period, range),
@@ -236,6 +238,9 @@ export default async function UserProfilePage({
       getUserRank(user.id),
       getUserPublicTeams(user.id),
       getAllRecaps(user.id),
+      // What weekly orders read beyond the daily rows; live for the owner so
+      // it never lags the daily rows it is combined with.
+      (isOwner ? getLiveQuestData : getUserQuestData)(user.id),
       vsParam ? getUserByUsername(vsParam) : Promise.resolve(null),
     ]);
 
@@ -292,7 +297,7 @@ export default async function UserProfilePage({
     summary.totalCacheRead;
 
   const { badges, totalXp, kitchenRank, xpProgress, questLog, allEarnedIds, newlyEarnedIds, isFirstComputation } =
-    computeFullBadgeState(allDailyData, rank, (user.earnedBadges ?? []) as string[]);
+    computeFullBadgeState(allDailyData, rank, (user.earnedBadges ?? []) as string[], questData);
 
   // Persist newly earned badges after response (serverless-safe), then
   // refresh the snapshot, which holds earnedBadges too. Until the refresh

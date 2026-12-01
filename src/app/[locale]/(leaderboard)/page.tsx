@@ -13,6 +13,7 @@ import {
   getVibeCoderCount,
   getCommunityStatsCached,
   getUserDailyData,
+  getUserQuestData,
   getUserRank,
   VALID_PERIODS,
   VALID_SORTS,
@@ -168,14 +169,16 @@ export default async function LeaderboardPage({ searchParams }: PageProps) {
   // data only, so the pass state in it never reaches anyone else.
   let player: PlayerState | undefined;
   if (session?.user?.id && myRow) {
-    const [myDailyData, myRank] = await Promise.all([
+    const [myDailyData, myRank, myQuestData] = await Promise.all([
       getUserDailyData(session.user.id),
       getUserRank(session.user.id),
+      getUserQuestData(session.user.id),
     ]);
     const { totalXp, kitchenRank, xpProgress, questLog } = computeFullBadgeState(
       myDailyData,
       myRank,
-      earnedBadgeIds
+      earnedBadgeIds,
+      myQuestData
     );
     player = {
       badgeState: { totalXp, kitchenRank, xpProgress, questLog },

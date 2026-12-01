@@ -3,16 +3,25 @@
 // orders: a starter, a main and a chef's special. Everyone gets the same menu.
 // Finishing an order pays XP, and clearing all three pays a bonus.
 //
-// Nothing here is stored. A week's menu is a pure function of its date, and an
-// order's progress is a pure function of the user's daily rows, so the XP a
-// user has from orders can be recomputed from their history at any time. That
-// is also the constraint: changing what a past week asked for changes XP
-// people already have. To change the rotation, add a season; never edit one
-// that has started.
+// Orders ask for things nothing else on the site rewards. Showing up every day
+// is what streaks are for, so no order counts active days. There are three
+// kinds instead:
 //
-// Orders reward showing up and beating your own recent numbers. Volume orders
-// are measured in tokens against the user's own history, never in dollars or
-// against anyone else, so a small account and a huge one play the same game.
+//   variety   use more models or tools than you usually do
+//   rivalry   out-spend the person who finished just above you last week
+//   personal  beat your own recent best
+//
+// Nothing here is stored. A week's menu is a pure function of its date, and an
+// order's progress is a pure function of the user's daily rows plus two things
+// that are already on record: which models and tools they used each day, and
+// last week's final standings from their weekly recap. So order XP can be
+// recomputed from history at any time. That is also the constraint: changing
+// what a past week asked for changes XP people already have. To change the
+// rotation, add a season; never edit one that has started.
+//
+// Every target is fixed when the week starts. A rivalry order aims at what the
+// rival did *last* week, not at what they are doing now, so progress only ever
+// goes up and an order that is done stays done.
 
 const MS_PER_DAY = 86_400_000;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -20,53 +29,67 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export type QuestCourse = "starter" | "main" | "special";
+export type QuestKind = "variety" | "rivalry" | "personal";
 
 export type QuestId =
-  | "mise-en-place"
-  | "weekend-shift"
-  | "back-to-back"
-  | "warm-up"
-  | "full-service"
-  | "on-a-roll"
-  | "turn-up-the-heat"
-  | "rush-hour"
-  | "double-shift"
-  | "no-days-off"
-  | "rolling-boil"
+  | "tasting-flight"
+  | "first-bite"
+  | "next-in-line"
+  | "guest-kitchen"
+  | "off-menu"
   | "signature-dish"
-  | "dinner-rush"
-  | "second-helping";
+  | "three-up"
+  | "full-tasting";
 
 /** How an order's progress is counted, which is also how it is displayed. */
-export type QuestUnit = "days" | "tokens";
+export type QuestUnit = "models" | "newModels" | "tools" | "tokens" | "cost";
 
 type QuestMetric =
-  /** Distinct active days in the week. */
-  | "activeDays"
-  /** Active days among Saturday and Sunday. */
-  | "weekendDays"
-  /** Longest run of consecutive active days inside the week. */
-  | "longestRun"
-  /** Days with more tokens than the user's usual active day. */
-  | "daysAboveUsual"
-  /** Tokens this week, against last week's total. */
-  | "tokensVsLastWeek"
-  /** Tokens this week, against last week's total plus a quarter. */
-  | "tokensVsLastWeekPlus"
-  /** Best single day this week, against the best day of the 4 weeks before. */
-  | "bestDayVsRecent";
+  /** Distinct models used in the week. */
+  | "modelsUsed"
+  /** Models used this week that weren't used in the four weeks before. */
+  | "newModels"
+  /** Distinct tools used in the week. */
+  | "toolsUsed"
+  /** Best single day this week (tokens), against the best of the 4 weeks before. */
+  | "bestDayVsRecent"
+  /** Best single day this week (cost), against the rival's average day last week. */
+  | "dayVsRival"
+  /** Cost this week, against the total of whoever finished one place above. */
+  | "weekVsRival"
+  /** Cost this week, against the total of whoever finished three places above. */
+  | "weekVsClimb";
 
 interface QuestDefinition {
   id: QuestId;
   course: QuestCourse;
+  kind: QuestKind;
   metric: QuestMetric;
-  /** Fixed target. Relative metrics derive theirs from the user's history. */
+  /** Fixed target. Relative metrics derive theirs from history or standings. */
   target?: number;
+}
+
+/**
+ * Who a rivalry order is aimed at.
+ *
+ *   rival     someone who finished above the user last week
+ *   self      the user topped last week (or the standings never arrived), so
+ *             the number to beat is their own
+ *   unranked  the user wasn't on last week's board; any usage gets them on
+ *   pending   it's Monday and last week's standings aren't in yet
+ */
+export interface QuestRival {
+  mode: "rival" | "self" | "unranked" | "pending";
+  /** Null when the rival has no public name. Always null outside "rival". */
+  username: string | null;
+  /** Where the rival finished last week. Null outside "rival". */
+  rank: number | null;
 }
 
 export interface QuestProgress {
   id: QuestId;
   course: QuestCourse;
+  kind: QuestKind;
   unit: QuestUnit;
   xp: number;
   value: number;
@@ -74,6 +97,8 @@ export interface QuestProgress {
   done: boolean;
   /** 0 to 100, for progress bars. */
   percent: number;
+  /** Set on rivalry orders only. */
+  rival: QuestRival | null;
 }
 
 export interface WeekQuests {
@@ -108,6 +133,54 @@ export interface QuestLog {
   clearStreak: number;
 }
 
+// ─── Inputs ─────────────────────────────────────────────────────────────────
+
+export interface QuestDailyRow {
+  date: string | null;
+  totalCost: string | number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cacheCreationTokens: number | null;
+  cacheReadTokens: number | null;
+}
+
+/** The models and tools a user touched on one day, already de-duplicated. */
+export interface QuestVarietyDay {
+  date: string;
+  models: string[];
+  tools: string[];
+}
+
+/** Someone who finished above the user, and what they spent that week. */
+export interface QuestOpponent {
+  /** Null when they have no public name (or no longer have a profile). */
+  username: string | null;
+  rank: number;
+  total: number;
+}
+
+/** Where a user finished one week, as their weekly recap recorded it. */
+export interface QuestStanding {
+  /** Monday of the week the standing describes ("YYYY-MM-DD", UTC). */
+  weekStart: string;
+  rank: number;
+  /** What the user spent that week. */
+  total: number;
+  /** Whoever finished one place above. Null at the top of the board. */
+  rival: QuestOpponent | null;
+  /** Whoever finished three places above (or first, if closer than that).
+   *  Null at the top, and on recaps from before this was recorded. */
+  climb: QuestOpponent | null;
+}
+
+/** What orders need beyond the daily rows. See src/lib/db/quests.ts. */
+export interface QuestData {
+  variety: QuestVarietyDay[];
+  standings: QuestStanding[];
+}
+
+const NO_DATA: QuestData = { variety: [], standings: [] };
+
 // ─── Rules ──────────────────────────────────────────────────────────────────
 
 export const QUEST_XP: Record<QuestCourse, number> = {
@@ -119,27 +192,21 @@ export const QUEST_XP: Record<QuestCourse, number> = {
 /** Bonus for finishing all three orders in a week. */
 export const CLEAN_PLATE_XP = 3;
 
-/** Days of history before a week that set the user's "usual" pace. */
+/** Days of history before a week that count as "recent". */
 const BASELINE_DAYS = 28;
 
 const QUESTS: Record<QuestId, QuestDefinition> = {
   // Starters
-  "mise-en-place": { id: "mise-en-place", course: "starter", metric: "activeDays", target: 3 },
-  "weekend-shift": { id: "weekend-shift", course: "starter", metric: "weekendDays", target: 1 },
-  "back-to-back": { id: "back-to-back", course: "starter", metric: "longestRun", target: 2 },
-  "warm-up": { id: "warm-up", course: "starter", metric: "daysAboveUsual", target: 1 },
+  "tasting-flight": { id: "tasting-flight", course: "starter", kind: "variety", metric: "modelsUsed", target: 3 },
+  "first-bite": { id: "first-bite", course: "starter", kind: "rivalry", metric: "dayVsRival" },
   // Mains
-  "full-service": { id: "full-service", course: "main", metric: "activeDays", target: 5 },
-  "on-a-roll": { id: "on-a-roll", course: "main", metric: "longestRun", target: 4 },
-  "turn-up-the-heat": { id: "turn-up-the-heat", course: "main", metric: "tokensVsLastWeek" },
-  "rush-hour": { id: "rush-hour", course: "main", metric: "daysAboveUsual", target: 3 },
-  "double-shift": { id: "double-shift", course: "main", metric: "weekendDays", target: 2 },
+  "next-in-line": { id: "next-in-line", course: "main", kind: "rivalry", metric: "weekVsRival" },
+  "guest-kitchen": { id: "guest-kitchen", course: "main", kind: "variety", metric: "toolsUsed", target: 2 },
+  "off-menu": { id: "off-menu", course: "main", kind: "variety", metric: "newModels", target: 1 },
   // Chef's specials
-  "no-days-off": { id: "no-days-off", course: "special", metric: "activeDays", target: 7 },
-  "rolling-boil": { id: "rolling-boil", course: "special", metric: "longestRun", target: 6 },
-  "signature-dish": { id: "signature-dish", course: "special", metric: "bestDayVsRecent" },
-  "dinner-rush": { id: "dinner-rush", course: "special", metric: "daysAboveUsual", target: 5 },
-  "second-helping": { id: "second-helping", course: "special", metric: "tokensVsLastWeekPlus" },
+  "signature-dish": { id: "signature-dish", course: "special", kind: "personal", metric: "bestDayVsRecent" },
+  "three-up": { id: "three-up", course: "special", kind: "rivalry", metric: "weekVsClimb" },
+  "full-tasting": { id: "full-tasting", course: "special", kind: "variety", metric: "modelsUsed", target: 5 },
 };
 
 type Menu = readonly [starter: QuestId, main: QuestId, special: QuestId];
@@ -152,9 +219,9 @@ interface Season {
 }
 
 /**
- * Seasons, oldest first. Each menu mixes a consistency order, a rhythm order
- * and a volume order so no week is three versions of the same ask, and none of
- * them can become impossible before the weekend.
+ * Seasons, oldest first. Every menu has at least one rivalry order and one
+ * variety order, and never two orders where finishing one finishes the other
+ * (the two model counts, or the two weekly-total rivalries).
  *
  * Append a season to change the rotation. Editing a started season rewrites
  * the XP of everyone who played it.
@@ -163,14 +230,14 @@ const SEASONS: readonly Season[] = [
   {
     start: "2026-11-30",
     menus: [
-      ["mise-en-place", "turn-up-the-heat", "rolling-boil"],
-      ["weekend-shift", "rush-hour", "no-days-off"],
-      ["back-to-back", "full-service", "signature-dish"],
-      ["warm-up", "on-a-roll", "dinner-rush"],
-      ["mise-en-place", "double-shift", "second-helping"],
-      ["back-to-back", "turn-up-the-heat", "no-days-off"],
-      ["weekend-shift", "full-service", "signature-dish"],
-      ["warm-up", "rush-hour", "rolling-boil"],
+      ["tasting-flight", "next-in-line", "signature-dish"],
+      ["first-bite", "guest-kitchen", "three-up"],
+      ["tasting-flight", "off-menu", "three-up"],
+      ["first-bite", "next-in-line", "full-tasting"],
+      ["tasting-flight", "guest-kitchen", "three-up"],
+      ["first-bite", "off-menu", "signature-dish"],
+      ["first-bite", "guest-kitchen", "full-tasting"],
+      ["first-bite", "off-menu", "three-up"],
     ],
   },
 ];
@@ -210,6 +277,14 @@ function seasonStarts(liveFrom?: string): number[] {
   );
 }
 
+/**
+ * The earliest day any order can look at ("YYYY-MM-DD"): the first season's
+ * start, less the lookback. Readers fetch variety and standings from here on.
+ */
+export function questHistoryStart(liveFrom?: string): string {
+  return toIsoDate(seasonStarts(liveFrom)[0] - BASELINE_DAYS);
+}
+
 /** Milliseconds from `now` until the current week's menu is replaced. */
 export function msUntilWeekEnds(now: number = Date.now()): number {
   const nextMonday = mondayOf(Math.floor(now / MS_PER_DAY)) + 7;
@@ -218,29 +293,59 @@ export function msUntilWeekEnds(now: number = Date.now()): number {
 
 // ─── Evaluation ─────────────────────────────────────────────────────────────
 
-export interface QuestDailyRow {
-  date: string | null;
-  inputTokens: number | null;
-  outputTokens: number | null;
-  cacheCreationTokens: number | null;
-  cacheReadTokens: number | null;
+/** Everything an order can read, indexed by day number. */
+interface History {
+  tokens: Map<number, number>;
+  cost: Map<number, number>;
+  models: Map<number, Set<string>>;
+  tools: Map<number, Set<string>>;
+  /** Standings keyed by the Monday of the week they describe. */
+  standings: Map<number, QuestStanding>;
+  today: number;
 }
 
-/** Tokens per active day, keyed by day number. Days with no row are absent. */
-function tokensByDay(rows: QuestDailyRow[]): Map<number, number> {
-  const byDay = new Map<number, number>();
+function validDay(iso: string | null | undefined): number | null {
+  if (!iso || !ISO_DATE_RE.test(iso)) return null;
+  const day = toDayNumber(iso);
+  return Number.isFinite(day) ? day : null;
+}
+
+function indexHistory(
+  rows: QuestDailyRow[],
+  data: QuestData,
+  today: number
+): History {
+  const tokens = new Map<number, number>();
+  const cost = new Map<number, number>();
   for (const row of rows) {
-    if (!row.date || !ISO_DATE_RE.test(row.date)) continue;
-    const day = toDayNumber(row.date);
-    if (!Number.isFinite(day)) continue;
-    const tokens =
+    const day = validDay(row.date);
+    if (day === null) continue;
+    const t =
       Number(row.inputTokens ?? 0) +
       Number(row.outputTokens ?? 0) +
       Number(row.cacheCreationTokens ?? 0) +
       Number(row.cacheReadTokens ?? 0);
-    byDay.set(day, (byDay.get(day) ?? 0) + tokens);
+    tokens.set(day, (tokens.get(day) ?? 0) + t);
+    const c = Number(row.totalCost ?? 0);
+    cost.set(day, (cost.get(day) ?? 0) + (Number.isFinite(c) ? c : 0));
   }
-  return byDay;
+
+  const models = new Map<number, Set<string>>();
+  const tools = new Map<number, Set<string>>();
+  for (const entry of data.variety) {
+    const day = validDay(entry.date);
+    if (day === null) continue;
+    models.set(day, new Set([...(models.get(day) ?? []), ...entry.models]));
+    tools.set(day, new Set([...(tools.get(day) ?? []), ...entry.tools]));
+  }
+
+  const standings = new Map<number, QuestStanding>();
+  for (const standing of data.standings) {
+    const day = validDay(standing.weekStart);
+    if (day !== null) standings.set(day, standing);
+  }
+
+  return { tokens, cost, models, tools, standings, today };
 }
 
 function sumRange(byDay: Map<number, number>, from: number, to: number): number {
@@ -255,68 +360,140 @@ function maxRange(byDay: Map<number, number>, from: number, to: number): number 
   return best;
 }
 
+function unionRange(
+  byDay: Map<number, Set<string>>,
+  from: number,
+  to: number
+): Set<string> {
+  const all = new Set<string>();
+  for (let d = from; d <= to; d++) {
+    for (const item of byDay.get(d) ?? []) all.add(item);
+  }
+  return all;
+}
+
+/**
+ * The number a rivalry order has to beat this week, and whose it is. Every
+ * branch returns a target that is fixed for the week and can be reached.
+ */
+function rivalTarget(
+  metric: "dayVsRival" | "weekVsRival" | "weekVsClimb",
+  history: History,
+  monday: number
+): { total: number | null; rival: QuestRival } {
+  const none = { username: null, rank: null };
+  const standing = history.standings.get(monday - 7);
+  const ownLastWeek = sumRange(history.cost, monday - 7, monday - 1);
+
+  if (!standing) {
+    if (ownLastWeek <= 0) {
+      return { total: 0, rival: { mode: "unranked", ...none } };
+    }
+    // Active last week but no standings. The recap job runs on Monday
+    // morning, so on Monday that just means "not yet". After that it isn't
+    // coming, and the order falls back to the user's own week rather than
+    // staying out of reach.
+    if (history.today <= monday) {
+      return { total: null, rival: { mode: "pending", ...none } };
+    }
+    return { total: ownLastWeek, rival: { mode: "self", ...none } };
+  }
+
+  if (standing.total <= 0) {
+    return { total: 0, rival: { mode: "unranked", ...none } };
+  }
+
+  // Recaps from before the three-up opponent was recorded have no `climb`;
+  // those weeks aim at the person directly above instead.
+  const opponent =
+    metric === "weekVsClimb" ? (standing.climb ?? standing.rival) : standing.rival;
+  if (!opponent || opponent.total <= 0) {
+    return { total: standing.total, rival: { mode: "self", ...none } };
+  }
+  return {
+    total: opponent.total,
+    rival: { mode: "rival", username: opponent.username, rank: opponent.rank },
+  };
+}
+
+interface Measure {
+  value: number;
+  /** Null while a rivalry order is waiting on last week's standings. */
+  target: number | null;
+  unit: QuestUnit;
+  /** True when the value has to exceed the target, not just reach it. */
+  beat: boolean;
+  rival: QuestRival | null;
+}
+
 function measure(
   def: QuestDefinition,
-  byDay: Map<number, number>,
+  history: History,
   monday: number
-): { value: number; target: number; unit: QuestUnit } {
+): Measure {
   const sunday = monday + 6;
-  const active = (d: number) => byDay.has(d);
 
   switch (def.metric) {
-    case "activeDays": {
+    case "modelsUsed":
+      return {
+        value: unionRange(history.models, monday, sunday).size,
+        target: def.target!,
+        unit: "models",
+        beat: false,
+        rival: null,
+      };
+    case "toolsUsed":
+      return {
+        value: unionRange(history.tools, monday, sunday).size,
+        target: def.target!,
+        unit: "tools",
+        beat: false,
+        rival: null,
+      };
+    case "newModels": {
+      // With no recent history every model is new: a newcomer's first week
+      // gets this one on the house.
+      const recent = unionRange(history.models, monday - BASELINE_DAYS, monday - 1);
       let value = 0;
-      for (let d = monday; d <= sunday; d++) if (active(d)) value++;
-      return { value, target: def.target!, unit: "days" };
-    }
-    case "weekendDays": {
-      const value = (active(sunday - 1) ? 1 : 0) + (active(sunday) ? 1 : 0);
-      return { value, target: def.target!, unit: "days" };
-    }
-    case "longestRun": {
-      let value = 0;
-      let run = 0;
-      for (let d = monday; d <= sunday; d++) {
-        run = active(d) ? run + 1 : 0;
-        value = Math.max(value, run);
+      for (const model of unionRange(history.models, monday, sunday)) {
+        if (!recent.has(model)) value++;
       }
-      return { value, target: def.target!, unit: "days" };
+      return { value, target: def.target!, unit: "newModels", beat: false, rival: null };
     }
-    case "daysAboveUsual": {
-      // "Usual" is the average active day over the four weeks before this one.
-      // With no history any active day counts: a newcomer isn't locked out.
-      let total = 0;
-      let days = 0;
-      for (let d = monday - BASELINE_DAYS; d < monday; d++) {
-        if (active(d)) {
-          total += byDay.get(d)!;
-          days++;
-        }
-      }
-      const usual = days > 0 ? total / days : 0;
-      let value = 0;
-      for (let d = monday; d <= sunday; d++) {
-        if (active(d) && byDay.get(d)! > usual) value++;
-      }
-      return { value, target: def.target!, unit: "days" };
+    case "bestDayVsRecent":
+      return {
+        value: maxRange(history.tokens, monday, sunday),
+        target: maxRange(history.tokens, monday - BASELINE_DAYS, monday - 1),
+        unit: "tokens",
+        beat: true,
+        rival: null,
+      };
+    case "dayVsRival": {
+      const { total, rival } = rivalTarget(def.metric, history, monday);
+      return {
+        value: maxRange(history.cost, monday, sunday),
+        target: total === null ? null : total / 7,
+        unit: "cost",
+        beat: true,
+        rival,
+      };
     }
-    case "tokensVsLastWeek":
-    case "tokensVsLastWeekPlus": {
-      const lastWeek = sumRange(byDay, monday - 7, monday - 1);
-      const factor = def.metric === "tokensVsLastWeekPlus" ? 1.25 : 1;
-      // Beat it, don't tie it. A quiet last week still asks for something.
-      const target = Math.floor(lastWeek * factor) + 1;
-      return { value: sumRange(byDay, monday, sunday), target, unit: "tokens" };
-    }
-    case "bestDayVsRecent": {
-      const target = maxRange(byDay, monday - BASELINE_DAYS, monday - 1) + 1;
-      return { value: maxRange(byDay, monday, sunday), target, unit: "tokens" };
+    case "weekVsRival":
+    case "weekVsClimb": {
+      const { total, rival } = rivalTarget(def.metric, history, monday);
+      return {
+        value: sumRange(history.cost, monday, sunday),
+        target: total,
+        unit: "cost",
+        beat: true,
+        rival,
+      };
     }
   }
 }
 
 function evaluateWeek(
-  byDay: Map<number, number>,
+  history: History,
   monday: number,
   starts: number[]
 ): WeekQuests | null {
@@ -333,17 +510,25 @@ function evaluateWeek(
 
   const quests = menu.map((id): QuestProgress => {
     const def = QUESTS[id];
-    const { value, target, unit } = measure(def, byDay, monday);
-    const done = value >= target;
+    const { value, target, unit, beat, rival } = measure(def, history, monday);
+    const done =
+      target !== null && (beat ? value > target : value >= target);
+    const percent = done
+      ? 100
+      : target === null || target <= 0
+        ? 0
+        : Math.max(0, Math.min(99, Math.floor((value / target) * 100)));
     return {
       id,
       course: def.course,
+      kind: def.kind,
       unit,
       xp: QUEST_XP[def.course],
       value,
-      target,
+      target: target ?? 0,
       done,
-      percent: done ? 100 : Math.max(0, Math.floor((value / target) * 100)),
+      percent,
+      rival,
     };
   });
 
@@ -372,12 +557,14 @@ function evaluateWeek(
  */
 export function computeQuestLog(
   dailyRows: QuestDailyRow[],
+  data: QuestData = NO_DATA,
   today: string = new Date().toISOString().slice(0, 10),
   liveFrom?: string
 ): QuestLog {
   const starts = seasonStarts(liveFrom);
-  const byDay = tokensByDay(dailyRows);
-  const thisMonday = mondayOf(toDayNumber(today));
+  const todayDay = toDayNumber(today);
+  const history = indexHistory(dailyRows, data, todayDay);
+  const thisMonday = mondayOf(todayDay);
 
   let totalXp = 0;
   let questsCompleted = 0;
@@ -386,7 +573,7 @@ export function computeQuestLog(
   let current: WeekQuests | null = null;
 
   for (let monday = starts[0]; monday <= thisMonday; monday += 7) {
-    const week = evaluateWeek(byDay, monday, starts);
+    const week = evaluateWeek(history, monday, starts);
     if (!week) continue;
 
     totalXp += week.xpEarned;

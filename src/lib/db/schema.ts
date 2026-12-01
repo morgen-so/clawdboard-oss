@@ -239,6 +239,11 @@ export interface RecapData {
   rivalImage: string | null;
   rivalGap: number | null;
   rivalRank: number | null;
+  // Whoever finished three places above (first place, if that is closer), for
+  // the "three up" weekly order. Absent on recaps from before it was recorded.
+  climbUsername?: string | null;
+  climbGap?: number | null;
+  climbRank?: number | null;
 }
 
 export const recaps = pgTable(

@@ -17,6 +17,7 @@ import pg from "pg";
 // Node strips the types on import — the streak fold has exactly one
 // implementation and the seed uses it rather than a SQL copy.
 import { computeStreakSnapshot } from "../src/lib/streak.ts";
+import { friendlyModelName } from "../src/lib/models.ts";
 
 const DATABASE_URL =
   process.env.DATABASE_URL ||
@@ -524,78 +525,125 @@ await client.query(`
   ON recaps (user_id, seen_at)
 `);
 
-// Build a sample weekly recap for dev-alice (rank #1 / podium)
-const aliceRecap = {
-  rank: 1,
-  previousRank: 3,
-  totalUsers: 5,
-  percentile: 100,
-  totalCost: 127.42,
-  costDelta: 34.18,
-  totalTokens: 2450000,
-  tokensDelta: 580000,
-  activeDays: 6,
-  totalDays: 7,
-  currentStreak: 205,
-  peakDay: dateStr(2),
-  peakDayLabel: new Date(today.getTime() - 2 * dayMs).toLocaleDateString("en-US", { weekday: "long" }),
-  peakDayCost: 28.45,
-  topModel: { name: "Opus 4", percentage: 68.3 },
-  modelBreakdown: [
-    { name: "Opus 4", cost: 87.03, percentage: 68.3 },
-    { name: "Sonnet 4", cost: 31.42, percentage: 24.7 },
-    { name: "Haiku 4", cost: 8.97, percentage: 7.0 },
-  ],
-  stateTier: "podium",
-  rivalUsername: null,
-  rivalImage: null,
-  rivalGap: null,
-  rivalRank: null,
-};
+// Last full week's recap (Monday to Sunday, UTC) for every seed user, worked
+// out from the rows seeded above the same way src/lib/recaps/generate.ts does
+// it. Real standings matter: the rivalry weekly orders aim at whoever finished
+// just above you last week, and read that from here.
 
-await client.query(
-  `INSERT INTO recaps (id, user_id, type, period_start, period_end, data)
-   VALUES ($1, $2, 'weekly', $3, $4, $5)
-   ON CONFLICT (user_id, type, period_start) DO UPDATE SET data = EXCLUDED.data`,
-  [uuid(), seedUsers[0].id, dateStr(7), dateStr(1), JSON.stringify(aliceRecap)]
+const todayUtcDay = Math.floor(today.getTime() / dayMs);
+const thisMonday = todayUtcDay - ((((todayUtcDay + 3) % 7) + 7) % 7);
+const isoDay = (n) => new Date(n * dayMs).toISOString().slice(0, 10);
+const weekStart = isoDay(thisMonday - 7);
+const weekEnd = isoDay(thisMonday - 1);
+
+const { rows: weekTotals } = await client.query(
+  `SELECT u.id, u.github_username, u.image,
+          COALESCE(SUM(da.total_cost::numeric), 0)::float8 AS total_cost,
+          COALESCE(SUM(da.input_tokens + da.output_tokens + da.cache_creation_tokens + da.cache_read_tokens), 0)::float8 AS total_tokens,
+          COUNT(DISTINCT da.date)::int AS active_days
+   FROM users u
+   LEFT JOIN daily_aggregates da
+     ON da.user_id = u.id AND da.date >= $1 AND da.date <= $2
+   WHERE u.id = ANY($3)
+   GROUP BY u.id, u.github_username, u.image
+   ORDER BY total_cost DESC`,
+  [weekStart, weekEnd, seedUsers.map((u) => u.id)]
 );
 
-// Build a sample weekly recap for dev-bob (normal tier)
-const bobRecap = {
-  rank: 3,
-  previousRank: 2,
-  totalUsers: 5,
-  percentile: 60,
-  totalCost: 45.80,
-  costDelta: -12.30,
-  totalTokens: 890000,
-  tokensDelta: -210000,
-  activeDays: 4,
-  totalDays: 7,
-  currentStreak: 2,
-  peakDay: dateStr(3),
-  peakDayLabel: new Date(today.getTime() - 3 * dayMs).toLocaleDateString("en-US", { weekday: "long" }),
-  peakDayCost: 15.20,
-  topModel: { name: "Sonnet 4", percentage: 82.1 },
-  modelBreakdown: [
-    { name: "Sonnet 4", cost: 37.60, percentage: 82.1 },
-    { name: "Haiku 4", cost: 8.20, percentage: 17.9 },
-  ],
-  stateTier: "normal",
-  rivalUsername: "dev-carol",
-  rivalImage: "https://api.dicebear.com/9.x/pixel-art/svg?seed=carol",
-  rivalGap: 8.42,
-  rivalRank: 2,
-};
-
-await client.query(
-  `INSERT INTO recaps (id, user_id, type, period_start, period_end, data)
-   VALUES ($1, $2, 'weekly', $3, $4, $5)
-   ON CONFLICT (user_id, type, period_start) DO UPDATE SET data = EXCLUDED.data`,
-  [uuid(), seedUsers[1].id, dateStr(7), dateStr(1), JSON.stringify(bobRecap)]
+const { rows: weekModels } = await client.query(
+  `SELECT da.user_id, elem->>'modelName' AS model, SUM((elem->>'cost')::numeric)::float8 AS cost
+   FROM daily_aggregates da, jsonb_array_elements(da.model_breakdowns) AS elem
+   WHERE da.date >= $1 AND da.date <= $2 AND da.user_id = ANY($3)
+   GROUP BY da.user_id, elem->>'modelName'
+   ORDER BY cost DESC`,
+  [weekStart, weekEnd, seedUsers.map((u) => u.id)]
 );
 
-console.log("  Created 2 sample recaps (dev-alice: podium, dev-bob: normal)");
+const { rows: weekPeaks } = await client.query(
+  `SELECT DISTINCT ON (user_id) user_id, date, day_cost
+   FROM (
+     SELECT user_id, date, SUM(total_cost::numeric)::float8 AS day_cost
+     FROM daily_aggregates
+     WHERE date >= $1 AND date <= $2 AND user_id = ANY($3)
+     GROUP BY user_id, date
+   ) days
+   ORDER BY user_id, day_cost DESC`,
+  [weekStart, weekEnd, seedUsers.map((u) => u.id)]
+);
+
+const { rows: seedStreaks } = await client.query(
+  `SELECT user_id, streak_days FROM user_streaks WHERE user_id = ANY($1)`,
+  [seedUsers.map((u) => u.id)]
+);
+
+const tierFor = (rank, total, activeDays) => {
+  if (activeDays === 0) return "empty";
+  if (rank <= 3) return "podium";
+  return (total - rank) / total < 0.5 ? "low" : "normal";
+};
+
+for (const [index, row] of weekTotals.entries()) {
+  const rank = index + 1;
+  const rival = rank > 1 ? weekTotals[rank - 2] : null;
+  // Three places above, or first place if that is closer.
+  const climb = rank > 1 ? weekTotals[Math.max(rank - 3, 1) - 1] : null;
+  const models = weekModels.filter((m) => m.user_id === row.id);
+  const modelTotal = models.reduce((sum, m) => sum + m.cost, 0);
+  const modelBreakdown = models.map((m) => ({
+    name: friendlyModelName(m.model),
+    cost: m.cost,
+    percentage: modelTotal > 0 ? Math.round((m.cost / modelTotal) * 1000) / 10 : 0,
+  }));
+  const peak = weekPeaks.find((p) => p.user_id === row.id);
+
+  const recap = {
+    rank,
+    previousRank: null,
+    totalUsers: weekTotals.length,
+    percentile:
+      weekTotals.length <= 1
+        ? 100
+        : Math.round(((weekTotals.length - rank) / weekTotals.length) * 1000) / 10,
+    totalCost: row.total_cost,
+    costDelta: null,
+    totalTokens: row.total_tokens,
+    tokensDelta: null,
+    activeDays: row.active_days,
+    totalDays: 7,
+    currentStreak: seedStreaks.find((s) => s.user_id === row.id)?.streak_days ?? 0,
+    peakDay: peak?.date ?? null,
+    peakDayLabel: peak
+      ? new Date(`${peak.date}T12:00:00Z`).toLocaleDateString("en-US", {
+          weekday: "long",
+          timeZone: "UTC",
+        })
+      : "N/A",
+    peakDayCost: peak?.day_cost ?? 0,
+    topModel: modelBreakdown[0]
+      ? { name: modelBreakdown[0].name, percentage: modelBreakdown[0].percentage }
+      : null,
+    modelBreakdown,
+    stateTier: tierFor(rank, weekTotals.length, row.active_days),
+    rivalUsername: rival?.github_username ?? null,
+    rivalImage: rival?.image ?? null,
+    rivalGap: rival ? rival.total_cost - row.total_cost : null,
+    rivalRank: rival ? rank - 1 : null,
+    climbUsername: climb?.github_username ?? null,
+    climbGap: climb ? climb.total_cost - row.total_cost : null,
+    climbRank: climb ? Math.max(rank - 3, 1) : null,
+  };
+
+  await client.query(
+    `INSERT INTO recaps (id, user_id, type, period_start, period_end, data)
+     VALUES ($1, $2, 'weekly', $3, $4, $5)
+     ON CONFLICT (user_id, type, period_start) DO UPDATE SET data = EXCLUDED.data`,
+    [uuid(), row.id, weekStart, weekEnd, JSON.stringify(recap)]
+  );
+}
+
+console.log(
+  `  Created ${weekTotals.length} weekly recaps for ${weekStart} to ${weekEnd} (${weekTotals[0]?.github_username} finished first)`
+);
 
 // ─── Done ────────────────────────────────────────────────────────────────────
 

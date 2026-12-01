@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/profile";
 import { getPublicTeamLeaderboard, getUserPublicTeams } from "@/lib/db/teams";
 import { getAllRecaps, type RecapRow } from "@/lib/db/recaps";
+import { getUserQuestData } from "@/lib/db/quests";
 import {
   getCommunityStats,
   getDailyTrends,
@@ -109,6 +110,7 @@ export const SNAP = {
     load: getAllRecaps,
     revive: (rows: RecapRow[]) => rows.map((row) => reviveDates(row, RECAP_DATES)),
   }),
+  userQuests: spec({ name: "userQuests", file: userFile, load: getUserQuestData }),
 
   // stats.json and models.json — rebuilt hourly
   dailyTrends: spec({ name: "dailyTrends", file: statsFile, load: getDailyTrends }),

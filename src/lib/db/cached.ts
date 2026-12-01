@@ -20,6 +20,7 @@ import {
   getUserPublicTeams as _getUserPublicTeams,
 } from "./teams";
 import { getAllRecaps as _getAllRecaps } from "./recaps";
+import { getUserQuestData as _getUserQuestData } from "./quests";
 import { getSitemapPaths as _getSitemapPaths } from "./sitemap";
 import {
   getCommunityStats as _getCommunityStats,
@@ -202,6 +203,7 @@ export const getUserModelBreakdownUncached = snapshotFirst(
 );
 export const getUserPublicTeams = snapshotFirst(SNAP.userPublicTeams, _getUserPublicTeams);
 export const getAllRecaps = snapshotFirst(SNAP.userRecaps, _getAllRecaps);
+export const getUserQuestData = snapshotFirst(SNAP.userQuests, _getUserQuestData);
 export const getSitemapPaths = snapshotFirst(SNAP.sitemapPaths, _getSitemapPaths);
 
 // ─── Stats (aggregate, hourly refresh) ──────────────────────────────────────
